@@ -15,7 +15,8 @@ Config: viewport 800x600, BunnyMark seed 1, 3 s warm-up + 10 s measured, 3 runs 
 | CEF (OSR, C++ host) | 158.0.7+g8900448+chromium-158.0.8127.108 | yes | 516 MB | 5.5 | 1.0 | 0.5 | 0.3 | 3.0 / 0.6 | 1128 | 0.55 |
 | CEF (OSR, C++ host) + `--use-angle=gl --disable-gpu-compositing` | 158.0.7+g8900448+chromium-158.0.8127.108 | yes | 516 MB | 54.1 | 14.1 | 7.1 | 3.6 | 54.1 / 7.2 | 1012 | 0.43 |
 | CEF (OSR, C++ host) + `--disable-gpu-compositing` | 158.0.7+g8900448+chromium-158.0.8127.108 | yes | 516 MB | 8.9 | 1.8 | 0.8 | 0.5 | 9.0 / 0.9 | 959 | 0.39 |
-| Servo (servoshell, headless) | Servo 0.8.0 (servoshell 0.8.0-4e136d8ef) | partial (WebGL1 only) | 132 MB (+32 MB GStreamer) | 33.8 | 12.1 | 6.2 | 3.4 | – (no host callback) | 329 | 0.31 (page rAF) |
+| Servo (servoshell, headless) | Servo 0.8.0 (servoshell 0.8.0-4e136d8ef) | off by default (WebGL1 only) | 132 MB (+32 MB GStreamer) | 33.8 | 12.1 | 6.2 | 3.4 | – (no host callback) | 329 | 0.31 (page rAF) |
+| Servo (servoshell, headless) + `--pref=dom_webgl2_enabled=true` | Servo 0.8.0 (servoshell 0.8.0-4e136d8ef) | yes, behind an experimental pref | 132 MB (+32 MB GStreamer) | 34.0 | 12.5 | 7.2 | 3.6 | – (no host callback) | 331 | 0.31 (page rAF) |
 | Qt WebEngine (PySide6, offscreen) | PySide6 6.12.1 / Qt 6.12.1 | yes | 306 MB | 35.2 | 13.1 | 6.6 | 3.5 | 62.5 / 62.5 | 562 | 0.53 |
 | Chromium baseline (Electron, Xvfb window) | Electron 45.6.2 | yes | 261 MB | 9.0 | 1.7 | 1.0 | 0.5 | – (no host callback) | 661 | 0.57 (page rAF) |
 | Chromium baseline (Electron, Xvfb window) + `--use-angle=gl --disable-gpu-compositing` | Electron 45.6.2 | yes | 261 MB | 54.4 | 13.4 | 7.0 | 3.6 | – (no host callback) | 695 | 0.46 (page rAF) |
@@ -31,6 +32,7 @@ fps = in-page `requestAnimationFrame` mean over the measured window. Host frames
 | CEF (OSR, C++ host) + `--use-angle=gl --disable-gpu-compositing` | ANGLE (Mesa, llvmpipe (LLVM 23.1.4 256 bits), OpenGL 4.6) | WebGL 2.0 (OpenGL ES 3.0 Chromium) | `Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36` | ok (2748 colours) / ok (1890 colours) / ok (1542 colours) |
 | CEF (OSR, C++ host) + `--disable-gpu-compositing` | ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver) | WebGL 2.0 (OpenGL ES 3.0 Chromium) | `Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36` | ok (2754 colours) / ok (1148 colours) / ok (954 colours) |
 | Servo (servoshell, headless) | llvmpipe (LLVM 23.1.4, 256 bits) | WebGL 1.0 | `Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Servo/0.8.0 Firefox/153.0` | ok (2711 colours) / ok (1998 colours) / ok (1381 colours) |
+| Servo (servoshell, headless) + `--pref=dom_webgl2_enabled=true` | llvmpipe (LLVM 23.1.4, 256 bits) | WebGL 2.0 | `Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Servo/0.8.0 Firefox/153.0` | ok (2707 colours) / ok (1987 colours) / ok (1378 colours) |
 | Qt WebEngine (PySide6, offscreen) | ANGLE (Mesa, llvmpipe (LLVM 23.1.4 256 bits), OpenGL 4.6) | WebGL 2.0 (OpenGL ES 3.0 Chromium) | `Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) QtWebEngine/6.140.0 Chrome/140.0.0.0 Sa` | ok (2769 colours) / ok (1968 colours) / ok (1528 colours) |
 | Chromium baseline (Electron, Xvfb window) | ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver) | WebGL 2.0 (OpenGL ES 3.0 Chromium) | `Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.129 Electron/45.6.2 S` | ok (2760 colours) / ok (1004 colours) / ok (1024 colours) |
 | Chromium baseline (Electron, Xvfb window) + `--use-angle=gl --disable-gpu-compositing` | ANGLE (Mesa, llvmpipe (LLVM 23.1.4 256 bits), OpenGL 4.6) | WebGL 2.0 (OpenGL ES 3.0 Chromium) | `Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.129 Electron/45.6.2 S` | ok (2754 colours) / ok (1768 colours) / ok (1538 colours) |
@@ -51,6 +53,10 @@ fps = in-page `requestAnimationFrame` mean over the measured window. Host frames
 **Servo (servoshell, headless)**
 
 <img width="260" alt="servo probe" src="screenshots/servo-probe.png"> <img width="260" alt="servo bunnymark-n1000" src="screenshots/servo-n1000.png"> <img width="260" alt="servo bunnymark-n10000" src="screenshots/servo-n10000.png">
+
+**Servo (servoshell, headless) + `--pref=dom_webgl2_enabled=true`**
+
+<img width="260" alt="servo probe" src="screenshots/servo-webgl2-probe.png"> <img width="260" alt="servo bunnymark-n1000" src="screenshots/servo-webgl2-n1000.png"> <img width="260" alt="servo bunnymark-n10000" src="screenshots/servo-webgl2-n10000.png">
 
 **Qt WebEngine (PySide6, offscreen)**
 
@@ -88,6 +94,10 @@ fps = in-page `requestAnimationFrame` mean over the measured window. Host frames
 | Servo (servoshell, headless) | 5000 | 12.1 | 9.6 | 104 | – | 303 | 293 | 179 | 1 | 3/3 |
 | Servo (servoshell, headless) | 10000 | 6.2 | 3.5 | 288 | – | 329 | 318 | 172 | 1 | 3/3 |
 | Servo (servoshell, headless) | 20000 | 3.4 | 1.8 | 564 | – | 374 | 364 | 188 | 1 | 3/3 |
+| Servo (servoshell, headless) + `--pref=dom_webgl2_enabled=true` | 1000 | 34.0 | 26.6 | 38 | – | 289 | 279 | 154 | 1 | 3/3 |
+| Servo (servoshell, headless) + `--pref=dom_webgl2_enabled=true` | 5000 | 12.5 | 10.7 | 93 | – | 308 | 298 | 179 | 1 | 3/3 |
+| Servo (servoshell, headless) + `--pref=dom_webgl2_enabled=true` | 10000 | 7.2 | 3.8 | 263 | – | 331 | 321 | 187 | 1 | 3/3 |
+| Servo (servoshell, headless) + `--pref=dom_webgl2_enabled=true` | 20000 | 3.6 | 1.7 | 595 | – | 377 | 367 | 189 | 1 | 3/3 |
 | Qt WebEngine (PySide6, offscreen) | 1000 | 35.2 | 20.0 | 50 | 62.5 | 538 | 369 | 168 | 4 | 3/3 |
 | Qt WebEngine (PySide6, offscreen) | 5000 | 13.1 | 10.0 | 100 | 62.5 | 553 | 384 | 189 | 4 | 3/3 |
 | Qt WebEngine (PySide6, offscreen) | 10000 | 6.6 | 6.0 | 167 | 62.5 | 562 | 397 | 190 | 4 | 3/3 |
@@ -125,6 +135,10 @@ fps = in-page `requestAnimationFrame` mean over the measured window. Host frames
 | Servo (servoshell, headless) | 5000 | 24.8 | 20.1 | 50 | – | 287 | 277 | 173 | 1 | 3/3 |
 | Servo (servoshell, headless) | 10000 | 14.2 | 12.0 | 83 | – | 324 | 314 | 175 | 1 | 3/3 |
 | Servo (servoshell, headless) | 20000 | 6.9 | 5.8 | 173 | – | 407 | 397 | 178 | 1 | 3/3 |
+| Servo (servoshell, headless) + `--pref=dom_webgl2_enabled=true` | 1000 | 60.1 | 44.3 | 23 | – | 251 | 241 | 143 | 1 | 3/3 |
+| Servo (servoshell, headless) + `--pref=dom_webgl2_enabled=true` | 5000 | 29.0 | 24.0 | 42 | – | 292 | 282 | 180 | 1 | 3/3 |
+| Servo (servoshell, headless) + `--pref=dom_webgl2_enabled=true` | 10000 | 15.4 | 12.8 | 78 | – | 327 | 316 | 176 | 1 | 3/3 |
+| Servo (servoshell, headless) + `--pref=dom_webgl2_enabled=true` | 20000 | 7.5 | 6.4 | 155 | – | 415 | 404 | 178 | 1 | 3/3 |
 | Qt WebEngine (PySide6, offscreen) | 1000 | 60.0 | 59.9 | 17 | 62.5 | 513 | 355 | 50 | 4 | 3/3 |
 | Qt WebEngine (PySide6, offscreen) | 5000 | 52.8 | 30.0 | 33 | 62.5 | 564 | 408 | 115 | 4 | 3/3 |
 | Qt WebEngine (PySide6, offscreen) | 10000 | 26.0 | 20.0 | 50 | 62.5 | 538 | 377 | 110 | 4 | 3/3 |
@@ -152,6 +166,7 @@ fps = in-page `requestAnimationFrame` mean over the measured window. Host frames
 | CEF (OSR, C++ host) + `--use-angle=gl --disable-gpu-compositing` | 10 | 44 | 2.8 |
 | CEF (OSR, C++ host) + `--disable-gpu-compositing` | 10 | 23 | 2.6 |
 | Servo (servoshell, headless) | 6 | 98 | 4.4 |
+| Servo (servoshell, headless) + `--pref=dom_webgl2_enabled=true` | 5 | 36 | 2.9 |
 | Qt WebEngine (PySide6, offscreen) | 7 | 18 | 2.7 |
 | Chromium baseline (Electron, Xvfb window) | 9 | 38 | 2.9 |
 | Chromium baseline (Electron, Xvfb window) + `--use-angle=gl --disable-gpu-compositing` | 8 | 20 | 2.3 |
@@ -167,6 +182,7 @@ none
 - **CEF (OSR, C++ host) + `--use-angle=gl --disable-gpu-compositing`**: `./build/cef/cefhost/cefhost --no-sandbox --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist --use-gl=angle --use-angle=gl --disable-gpu-compositing` (page URL appended by the harness; `cef.software-llvmpipe.json`)
 - **CEF (OSR, C++ host) + `--disable-gpu-compositing`**: `./build/cef/cefhost/cefhost --no-sandbox --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist --disable-gpu-compositing` (page URL appended by the harness; `cef.software-swcomp.json`)
 - **Servo (servoshell, headless)**: `./engines/servo/servoshell --headless --window-size=800x600 --temporary-storage --config-dir=/tmp/… --webdriver=41931 http://127.0.0.1:42247/probe.html?engine=servo` (page URL appended by the harness; `servo.software.json`)
+- **Servo (servoshell, headless) + `--pref=dom_webgl2_enabled=true`**: `./engines/servo/servoshell --headless --window-size=800x600 --temporary-storage --config-dir=/tmp/… --webdriver=54897 --pref=dom_webgl2_enabled=true http://127.0.0.1:38837/probe.html?engine=servo` (page URL appended by the harness; `servo.software-webgl2.json`)
 - **Qt WebEngine (PySide6, offscreen)**: `./engines/qt-venv/bin/python ./harness/qt/qthost.py` (page URL appended by the harness; `qt.software.json`)
 - **Chromium baseline (Electron, Xvfb window)**: `./engines/electron/electron --no-sandbox --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist ./harness/electron/main.js` (page URL appended by the harness; `chromium.software.json`)
 - **Chromium baseline (Electron, Xvfb window) + `--use-angle=gl --disable-gpu-compositing`**: `./engines/electron/electron --no-sandbox --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist --use-gl=angle --use-angle=gl --disable-gpu-compositing ./harness/electron/main.js` (page URL appended by the harness; `chromium.software-llvmpipe.json`)
