@@ -17,7 +17,7 @@ numbers are dominated by *which software rasterizer ran*, not by the engine:
 | engine | started + loaded the page | WebGL2 | host-side screenshots probe / N=1000 / N=10000 |
 |---|---|---|---|
 | CEF 158.0.7 (C++ windowless host) | yes (`[cefhost] loaded …`, first `OnPaint` 800x600) | yes, ANGLE/SwiftShader or llvmpipe | all three non-blank (see Evidence table) |
-| Servo 0.8.0 | yes (page request + first rAF logged) | **no — WebGL1 only** (`getContext('webgl2')` returns null; Pixi falls back to WebGL1) | all three non-blank, taken through Servo's WebDriver |
+| Servo 0.8.0 | yes (page request + first rAF logged) | **off by default** (`getContext('webgl2')` returns null; Pixi falls back to WebGL1). With `--pref=dom_webgl2_enabled=true` WebGL2 works and the full matrix was re-run (`servo.software-webgl2.json`) — WebGL2 is still an open feature-tracking item upstream with known missing pieces (servo/servo#41394) | all three non-blank in both configurations, taken through Servo's WebDriver |
 | Qt WebEngine 6.12.1 (Chromium 140) | yes (`[qthost] loaded …`) | yes, ANGLE/llvmpipe | all three non-blank (needed `--disable-gpu-compositing`; without it the grab was a blank image and the browser process crashed with SIGTRAP) |
 | Chromium baseline (Electron 45.6.2, Chromium 156) | yes | yes | all three non-blank, via `capturePage()` |
 
@@ -29,7 +29,7 @@ host with this machine's GCC 16 hardening flags); CEF needs `--no-sandbox` (the 
 
 | criterion | CEF (OSR) | Qt WebEngine | Servo | notes |
 |---|---|---|---|---|
-| (a) renders Construct-style WebGL/2D games correctly | **1st** — WebGL2, Canvas2D, Pixi bunnymark correct on the host-side pixels *(measured)* | **2nd/tie** — same, with caveats: needs software compositing here; frames come from `grab()` polling, not a paint callback *(measured)* | **3rd** — WebGL1 only, Canvas2D fine *(measured)*. Construct's WebGL2 path/features cannot be tested; the real export was not tried | Chromium-based engines run the same JS/GL stack as the baseline, so compatibility with Chromium-targeted games is expected *(documentation/inference, not measured on a Construct export)* |
+| (a) renders Construct-style WebGL/2D games correctly | **1st** — WebGL2, Canvas2D, Pixi bunnymark correct on the host-side pixels *(measured)* | **2nd/tie** — same, with caveats: needs software compositing here; frames come from `grab()` polling, not a paint callback *(measured)* | **3rd** — WebGL2 is off by default; with the experimental pref it runs the bunnymark in WebGL2 at the same speed as WebGL1 *(measured)*, but upstream lists missing pieces (servo/servo#41394), so completeness for real games is unproven; the real export was not tried | Chromium-based engines run the same JS/GL stack as the baseline, so compatibility with Chromium-targeted games is expected *(documentation/inference, not measured on a Construct export)* |
 | (b) multi-platform | Linux x64 **verified**. Windows/macOS/Linux builds and shared-texture OSR (`OnAcceleratedPaint`) are documented by CEF *(assumed, header comments read)* | Linux **verified**. Windows/macOS/Linux builds are documented by Qt *(assumed)* | Linux x64 **verified**. Release assets exist for Windows, macOS, Linux (x64/arm64), Android, OHOS *(verified from the release listing, not run)*. Embedding is via libservo; servoshell has no per-frame host callback *(measured: none)* | Windows/macOS were **not** run |
 | (c) small | 516 MB (libcef alone 483 MB stripped) — **largest**; manifest validated by a staged run | 306 MB (Qt libs + QtWebEngineProcess + resources; Python/PySide excluded) | **132 MB** + ~32 MB GStreamer shared libs (system-provided on most desktops) — **smallest** | Electron baseline: 261 MB. Manifests are file lists; only the CEF one was verified by running from a staged copy |
 
@@ -41,8 +41,8 @@ host with this machine's GCC 16 hardening flags); CEF needs `--no-sandbox` (the 
   (`OnPaint`, and a documented shared-texture path for GPU frames) so the host can own the window and Present, and no visible off-screen overhead against plain Chromium.
 - Qt WebEngine gets the same web platform (an older Chromium, 140) but wraps it in a large Qt dependency, needed a non-default flag to work off-screen,
   and exposes frames through polled `grab()` rather than a paint callback — a worse fit for "host owns Present".
-- Servo is the smallest and fastest to start, but has no WebGL2 (a hard stop for many Construct games) and its shell offers no frame callback; it is worth
-  re-evaluating later through libservo, not now.
+- Servo is the smallest and fastest to start, and WebGL2 is available behind an experimental pref (incomplete upstream), but its shell offers no frame callback and
+  embedding means libservo; it is worth re-evaluating later, not now.
 - This is a ranking from **software-rendering evidence on one 2-core machine**. It should be confirmed with `--mode gpu` (especially the `OnAcceleratedPaint` path) before committing.
 
 ## What this does not prove

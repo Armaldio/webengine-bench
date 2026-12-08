@@ -129,7 +129,8 @@ results/<machine>/<date>/     committed raw results, screenshots, generated repo
   Qt WebEngine under the `offscreen` platform crashed (SIGTRAP) in this environment, and `grab()` returns no web pixels.
   Qt also picks llvmpipe (Mesa GL) instead of SwiftShader. Hence the extra `swcomp` (software compositing) and `llvmpipe` (`--use-angle=gl`, the rasterizer Qt and Servo used) passes for CEF and Electron: without them the engines are not compared on the same rasterizer.
 - **Host frames/s are not the same thing across engines** (CEF: real paint callbacks; Qt: grab count on a timer; Servo/Electron: none).
-- **Servo 0.8.0 exposes WebGL1 only**, so Pixi runs on WebGL1 there; Canvas2D is unaffected.
+- **Servo 0.8.0 has WebGL2 off by default** (the default run uses WebGL1; incomplete upstream, servo/servo#41394). The `webgl2` pass re-runs it with `--pref=dom_webgl2_enabled=true`:
+  `./run.sh --engine servo --extra-flags "--pref=dom_webgl2_enabled=true" --tag webgl2` (for Servo, `--extra-flags` are servoshell arguments, for the others Chromium switches).
 - Size on disk comes from manifests; a staged "run from only these files" check was done for CEF only (it passed).
 - `--mode gpu` is implemented but **untested** (no GPU on the first machine).
 - No Steam, no overlay, no Steamworks, no real Construct export, no Windows/macOS runs.
