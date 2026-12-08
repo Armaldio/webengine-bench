@@ -1,0 +1,9 @@
+engines/
+.tools/
+.dl.sh
+.dl.log
+__pycache__/
+*.pyc
+build/
+tmp/
+GOAL.md

@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Download + verify (SHA-256 from versions.lock) + unpack the engines into engines/ (git-ignored).
+# Usage: ./setup.sh [cef|servo|qt|chromium|all]   (default: all). Idempotent.
+set -euo pipefail
+cd "$(dirname "$0")"
+WHAT="${1:-all}"
+DL=engines/dl; mkdir -p "$DL"
+need(){ command -v "$1" >/dev/null || { echo "setup: missing prerequisite '$1'" >&2; exit 2; }; }
+need curl; need sha256sum; need tar; need python3; need unzip
+
+lock(){ grep -v '^#' versions.lock | awk -F'|' -v n="$1" '$1==n{print}'; }
+fetch(){ # name
+  local row file sha url; row=$(lock "$1"); [ -n "$row" ] || { echo "setup: '$1' not in versions.lock" >&2; exit 2; }
+  IFS='|' read -r _ _ file sha url <<<"$row"
+  if [ ! -s "$DL/$file" ]; then
+    local free_mb; free_mb=$(df -Pm . | awk 'NR==2{print $4}')
+    echo "setup: downloading $1 (free disk: ${free_mb} MB)"; curl -fL --retry 3 -o "$DL/$file" "$url"
+  fi
+  echo "$sha  $DL/$file" | sha256sum -c --quiet - || { echo "setup: SHA-256 MISMATCH for $file — deleting" >&2; rm -f "$DL/$file"; exit 3; }
+  echo "setup: $1 verified"
+}
+free_archive(){ [ "${KEEP_ARCHIVES:-0}" = 1 ] || rm -f "$DL/$1"; }
+
+setup_pixi(){ fetch pixijs
+  if [ ! -s page/vendor/pixi.min.js ]; then
+    tmp=$(mktemp -d); tar -xzf "$DL/pixi.tgz" -C "$tmp" package/dist/pixi.min.js package/LICENSE
+    cp "$tmp/package/dist/pixi.min.js" page/vendor/pixi.min.js; cp "$tmp/package/LICENSE" page/vendor/PIXI-LICENSE; rm -rf "$tmp"
+  fi; }
+
+setup_cef(){ fetch cef
+  if [ ! -d engines/cef ]; then mkdir -p engines/cef && tar -xjf "$DL/cef.tar.bz2" -C engines/cef --strip-components=1; fi
+  free_archive cef.tar.bz2; }
+
+setup_servo(){ fetch servo
+  if [ ! -d engines/servo ]; then mkdir -p engines/servo && tar -xzf "$DL/servo.tar.gz" -C engines/servo --strip-components=1; fi
+  free_archive servo.tar.gz; }
+
+setup_chromium(){ fetch electron
+  if [ ! -d engines/electron ]; then mkdir -p engines/electron && unzip -q "$DL/electron.zip" -d engines/electron; chmod +x engines/electron/electron; fi
+  free_archive electron.zip; }
+
+setup_qt(){ for n in pyside6 pyside6-essentials pyside6-addons shiboken6; do fetch $n; done
+  if [ ! -d engines/qt-venv ]; then
+    python3 -m venv engines/qt-venv
+    engines/qt-venv/bin/pip install -q --no-index --no-deps "$DL"/*.whl
+  fi
+  [ "${KEEP_ARCHIVES:-0}" = 1 ] || rm -f "$DL"/*.whl; }
+
+setup_pixi
+case "$WHAT" in
+  cef) setup_cef;; servo) setup_servo;; qt) setup_qt;; chromium) setup_chromium;;
+  all) setup_cef; setup_servo; setup_qt; setup_chromium;;
+  *) echo "usage: $0 [cef|servo|qt|chromium|all]" >&2; exit 2;;
+esac
+echo "setup: done"
