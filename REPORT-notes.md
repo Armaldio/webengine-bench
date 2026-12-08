@@ -1,0 +1,63 @@
+## How to read the table above
+
+Rows tagged with extra switches are the **same engine, same build**, re-run with those switches. They exist because the first
+numbers are dominated by *which software rasterizer ran*, not by the engine:
+
+- Default switches (`--use-angle=swiftshader`, as the brief specifies) put CEF and Electron on **SwiftShader (Vulkan)**: 5–9 fps at N=1000.
+- **Qt WebEngine and Servo ran on Mesa llvmpipe** (Qt cannot be forced onto SwiftShader here; Servo uses the system GL). They look 4× faster,
+  but when CEF and Electron are forced onto llvmpipe too (`--use-angle=gl --disable-gpu-compositing`) they reach 54 fps at N=1000,
+  14 / 7 / 3.6 fps at 5000 / 10000 / 20000 — the same as, or better than, Qt (35 / 13 / 6.6 / 3.5) and Servo (34 / 12 / 6 / 3.4). *(measured here)*
+- Consequence: **in software mode the engines are within noise of each other once the rasterizer is equal; do not read the first rows as "CEF is slow".**
+  Which engine is faster on a real GPU is *unknown* until `./run.sh --mode gpu` is run on a GPU machine.
+- With the llvmpipe configuration the host received as many frames as the page produced (CEF `OnPaint` 54.1/s vs 54.1 fps in page; at N=10000 7.2 vs 7.1)
+  and CEF's in-page fps equals the plain-window Chromium baseline (54.1 vs 54.4 at N=1000): **no off-screen rendering overhead is visible in software mode**. *(measured here; the readback cost on a GPU path (`OnAcceleratedPaint`) is not measured)*
+
+## Evidence summary (measured here)
+
+| engine | started + loaded the page | WebGL2 | host-side screenshots probe / N=1000 / N=10000 |
+|---|---|---|---|
+| CEF 158.0.7 (C++ windowless host) | yes (`[cefhost] loaded …`, first `OnPaint` 800x600) | yes, ANGLE/SwiftShader or llvmpipe | all three non-blank (see Evidence table) |
+| Servo 0.8.0 | yes (page request + first rAF logged) | **no — WebGL1 only** (`getContext('webgl2')` returns null; Pixi falls back to WebGL1) | all three non-blank, taken through Servo's WebDriver |
+| Qt WebEngine 6.12.1 (Chromium 140) | yes (`[qthost] loaded …`) | yes, ANGLE/llvmpipe | all three non-blank (needed `--disable-gpu-compositing`; without it the grab was a blank image and the browser process crashed with SIGTRAP) |
+| Chromium baseline (Electron 45.6.2, Chromium 156) | yes | yes | all three non-blank, via `capturePage()` |
+
+No engine produced a blank or failed run (see "Failed runs": none). Observations worth knowing: CEF helper processes print
+`*** stack smashing detected ***` while shutting down although the host exits with code 0 (cause not investigated; it is possibly an artefact of building the
+host with this machine's GCC 16 hardening flags); CEF needs `--no-sandbox` (the `chrome-sandbox` helper cannot be made setuid without root).
+
+## Ranking against our criteria
+
+| criterion | CEF (OSR) | Qt WebEngine | Servo | notes |
+|---|---|---|---|---|
+| (a) renders Construct-style WebGL/2D games correctly | **1st** — WebGL2, Canvas2D, Pixi bunnymark correct on the host-side pixels *(measured)* | **2nd/tie** — same, with caveats: needs software compositing here; frames come from `grab()` polling, not a paint callback *(measured)* | **3rd** — WebGL1 only, Canvas2D fine *(measured)*. Construct's WebGL2 path/features cannot be tested; the real export was not tried | Chromium-based engines run the same JS/GL stack as the baseline, so compatibility with Chromium-targeted games is expected *(documentation/inference, not measured on a Construct export)* |
+| (b) multi-platform | Linux x64 **verified**. Windows/macOS/Linux builds and shared-texture OSR (`OnAcceleratedPaint`) are documented by CEF *(assumed, header comments read)* | Linux **verified**. Windows/macOS/Linux builds are documented by Qt *(assumed)* | Linux x64 **verified**. Release assets exist for Windows, macOS, Linux (x64/arm64), Android, OHOS *(verified from the release listing, not run)*. Embedding is via libservo; servoshell has no per-frame host callback *(measured: none)* | Windows/macOS were **not** run |
+| (c) small | 516 MB (libcef alone 483 MB stripped) — **largest**; manifest validated by a staged run | 306 MB (Qt libs + QtWebEngineProcess + resources; Python/PySide excluded) | **132 MB** + ~32 MB GStreamer shared libs (system-provided on most desktops) — **smallest** | Electron baseline: 261 MB. Manifests are file lists; only the CEF one was verified by running from a staged copy |
+
+## Which engine I would pick
+
+**CEF in off-screen mode**, for this use case, with the caveat that size is its cost.
+
+- It is the only candidate where everything the host needs was measured here: WebGL2 + Canvas2D correct, a real per-frame host callback
+  (`OnPaint`, and a documented shared-texture path for GPU frames) so the host can own the window and Present, and no visible off-screen overhead against plain Chromium.
+- Qt WebEngine gets the same web platform (an older Chromium, 140) but wraps it in a large Qt dependency, needed a non-default flag to work off-screen,
+  and exposes frames through polled `grab()` rather than a paint callback — a worse fit for "host owns Present".
+- Servo is the smallest and fastest to start, but has no WebGL2 (a hard stop for many Construct games) and its shell offers no frame callback; it is worth
+  re-evaluating later through libservo, not now.
+- This is a ranking from **software-rendering evidence on one 2-core machine**. It should be confirmed with `--mode gpu` (especially the `OnAcceleratedPaint` path) before committing.
+
+## What this does not prove
+
+| claim | status |
+|---|---|
+| Frame rates on a GPU, or any GPU/driver behaviour | **not measured** — software only (SwiftShader and llvmpipe), no `/dev/dri`. The `--mode gpu` path is implemented but **untested** |
+| Absolute performance | measured on **2 cores of a shared VM**; background CPU per engine is listed in "Run noise" (the very first CEF pass, default switches, ran with a median 44 % background load — its numbers are the least reliable) |
+| Windows / macOS | **not run**; multi-platform support is taken from documentation |
+| Steam overlay hooking, Steamworks | **out of scope**, not tested; "host owns Present" is an argument from the API shape, not a demonstration |
+| Real Construct exports | **not tested** — only PixiJS 7.4.3 BunnyMark and a Canvas2D equivalent |
+| CEF via `cef-rs` | **not attempted** (a C++ host was used instead); rust-binding behaviour is unknown |
+| Host frames/s comparability | CEF = paint callbacks, Qt = grab count capped near 62/s, Servo/Electron = none; not like-for-like |
+| Memory | RSS sums count shared pages once per process (PSS is given); engines have different process models (CEF 11 processes, Electron 6, Qt 4, Servo 1) |
+| Size on disk | file-list estimates; verified by a staged run only for CEF; Qt excludes Python/PySide; Servo excludes GStreamer (listed separately) |
+| Stability over long sessions | only 13-second runs were made |
+
+Documentation-sourced (not measured here): cross-platform availability of all engines, CEF's shared-texture OSR on Windows/macOS/Linux, Qt WebEngine's platform support.
