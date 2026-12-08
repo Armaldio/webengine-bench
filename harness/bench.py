@@ -81,7 +81,7 @@ def launch_spec(engine, mode, env, url, out):
     if engine == 'servo':
         env['LD_LIBRARY_PATH'] = os.path.join(ROOT, 'engines/servo-gst/lib') + ':' + env.get('LD_LIBRARY_PATH', '')
         return [os.path.join(ROOT, 'engines/servo/servoshell'), '--headless', '--window-size=800x600', '--temporary-storage',
-                f'--config-dir={out}/servo-config', f'--webdriver={env["BENCH_WD_PORT"]}', url], env
+                f'--config-dir={out}/servo-config', f'--webdriver={env["BENCH_WD_PORT"]}', *EXTRA['flags'], url], env   # EXTRA = servoshell args here, e.g. --pref=dom_webgl2_enabled=true
     sys.exit(f'unknown engine {engine}')
 
 def prerequisite(engine):
@@ -272,7 +272,7 @@ def main():
     disp = Display(a.mode)
     ctx = {'state': state, 'port': srv.server_address[1], 'mode': a.mode, 'display': disp}
     result = {'engine': engine, 'version': version_of(engine), 'mode': a.mode, 'machine_id': machine['machine_id'],
-              'date_utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'tag': a.tag, 'flags': (flags_for(a.mode, engine) + ['--no-sandbox']) if engine != 'servo' else ['(servoshell has no Chromium flags)'],
+              'date_utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'tag': a.tag, 'flags': (flags_for(a.mode, engine) + ['--no-sandbox']) if engine != 'servo' else list(EXTRA['flags']),
               'config': {'viewport': '800x600', 'warmup_s': a.warmup, 'duration_s': a.duration, 'runs': a.runs, 'seed': 1}, 'size_on_disk': dir_size(engine), **({'size_on_disk_extra_gstreamer_runtime': dir_size('servo-gstreamer-libs')} if engine == 'servo' else {})}
     try:
         print(f'[{engine}] probe + evidence screenshots', flush=True)

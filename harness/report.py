@@ -24,7 +24,8 @@ def label(d):
 def webgl2(d):
     p = d.get('probe') or {}
     if not p: return 'no (no probe result)'
-    if p.get('webgl2'): return 'yes'
+    if p.get('webgl2'): return 'yes, behind an experimental pref' if d['engine'] == 'servo' else 'yes'
+    if d['engine'] == 'servo' and p.get('webgl1'): return 'off by default (WebGL1 only)'
     return 'partial (WebGL1 only)' if p.get('webgl1') else 'no'
 
 def med(d, v, n, k):
