@@ -72,6 +72,7 @@ def launch_spec(engine, mode, env, url, out):
         return [exe, '--no-sandbox', *fl, os.path.join(HERE, 'electron/main.js')], env
     if engine == 'cef':
         exe = os.path.join(ROOT, 'build/cef/cefhost/cefhost')
+        if mode == 'gpu': env['BENCH_GPU'] = '1'   # host also enables the shared-texture path and counts OnAcceleratedPaint (untested here)
         return [exe, '--no-sandbox', *fl], env
     if engine == 'qt':
         env['QT_QPA_PLATFORM'] = 'offscreen'; env['QTWEBENGINE_CHROMIUM_FLAGS'] = ' '.join(['--no-sandbox', *fl])
