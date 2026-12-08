@@ -56,18 +56,22 @@ class Display:
         if self.proc: self.proc.terminate(); self.proc.wait()
 
 # ---------------------------------------------------------------- engines ----
-def flags_for(mode):
+EXTRA = {'flags': []}   # set from --extra-flags
+def flags_for(mode, engine=None):
     f = list(SW_FLAGS if mode == 'software' else GPU_FLAGS)
-    return f
+    # Qt WebEngine under QT_QPA_PLATFORM=offscreen crashes (SIGTRAP in the browser process) with GPU compositing even in
+    # software mode; its host-side grab only returns pixels with software compositing. Qt-only deviation, see README.
+    if engine == 'qt' and mode == 'software' and '--disable-gpu-compositing' not in EXTRA['flags']: f.append('--disable-gpu-compositing')
+    return f + EXTRA['flags']
 
 def launch_spec(engine, mode, env, url, out):
-    fl = flags_for(mode)
+    fl = flags_for(mode, engine)
     env = dict(env); env.update({'BENCH_URL': url, 'BENCH_OUT': out})
     if engine == 'chromium':
         exe = os.path.join(ROOT, 'engines/electron/electron')
         return [exe, '--no-sandbox', *fl, os.path.join(HERE, 'electron/main.js')], env
     if engine == 'cef':
-        exe = os.path.join(ROOT, 'build/cefhost/cefhost')
+        exe = os.path.join(ROOT, 'build/cef/cefhost/cefhost')
         return [exe, '--no-sandbox', *fl], env
     if engine == 'qt':
         env['QT_QPA_PLATFORM'] = 'offscreen'; env['QTWEBENGINE_CHROMIUM_FLAGS'] = ' '.join(['--no-sandbox', *fl])
@@ -80,7 +84,7 @@ def launch_spec(engine, mode, env, url, out):
     sys.exit(f'unknown engine {engine}')
 
 def prerequisite(engine):
-    need = {'chromium': 'engines/electron/electron', 'cef': 'build/cefhost/cefhost', 'qt': 'engines/qt-venv/bin/python', 'servo': 'engines/servo/servoshell'}[engine]
+    need = {'chromium': 'engines/electron/electron', 'cef': 'build/cef/cefhost/cefhost', 'qt': 'engines/qt-venv/bin/python', 'servo': 'engines/servo/servoshell'}[engine]
     if not os.path.exists(os.path.join(ROOT, need)):
         sys.exit(f"bench: '{engine}' prerequisite missing ({need}). Run ./setup.sh {engine}" + (' and ./run.sh will build the host' if engine == 'cef' else ''))
 
@@ -104,6 +108,9 @@ def scrub(text):
         if pat and len(pat) > 2: text = text.replace(pat, '<redacted>')
     return text
 
+def cpu_total():
+    v = list(map(int, open('/proc/stat').readline().split()[1:])); return sum(v) - v[3] - v[4], sum(v)  # busy, total jiffies
+
 def run_once(ctx, engine, page, params, shot=None, timeout_extra=90):
     state = ctx['state']; state.reset()
     out = tempfile.mkdtemp(prefix='bench-')
@@ -114,6 +121,7 @@ def run_once(ctx, engine, page, params, shot=None, timeout_extra=90):
     argv, env = launch_spec(engine, ctx['mode'], env, url, out)
     logf = open(os.path.join(out, 'engine.log'), 'wb')
     t_launch = time.time() * 1000
+    load_before = os.getloadavg()[0]; busy0, tot0 = cpu_total()
     proc = subprocess.Popen(argv, env=env, stdout=logf, stderr=subprocess.STDOUT, start_new_session=True, cwd=ROOT)
     samp = Sampler(proc.pid); samp.start()
     info = {'command': scrub(' '.join(argv)), 'ok': False}
@@ -136,10 +144,13 @@ def run_once(ctx, engine, page, params, shot=None, timeout_extra=90):
         except subprocess.TimeoutExpired:
             try: os.killpg(proc.pid, signal.SIGKILL)
             except Exception: pass
+        info['exit_code'] = proc.poll()   # None = had to be killed after the 10 s grace period
         samp.stop()
         try: os.killpg(proc.pid, signal.SIGKILL)
         except Exception: pass
         logf.close()
+    busy1, tot1 = cpu_total()
+    info['loadavg_before'] = load_before; info['machine_busy_pct'] = 100 * (busy1 - busy0) / max(1, tot1 - tot0) * os.cpu_count()  # of one core (max 100*cores)
     host = {}
     try: host = json.load(open(os.path.join(out, 'host.json')))
     except Exception: pass
@@ -153,6 +164,10 @@ def run_once(ctx, engine, page, params, shot=None, timeout_extra=90):
     info['start_to_first_host_frame_ms'] = (ff - t_launch) if ff else None
     info['start_to_first_raf_ms'] = (state.t_first_raf - t_launch) if state.t_first_raf else None
     info['start_to_page_request_ms'] = (state.t_page_get - t_launch) if state.t_page_get else None
+    if samp.samples and len(samp.samples) > 1:
+        wall = (samp.samples[-1]['t'] - samp.samples[0]['t']) / 1000
+        tree_pct = 100 * (samp.samples[-1]['cpu_s'] - samp.samples[0]['cpu_s']) / wall if wall > 0 else 0
+        info['background_cpu_pct'] = max(0.0, info['machine_busy_pct'] - tree_pct)  # CPU used by everything that is NOT the engine (incl. harness)
     if t0 and t1: info.update(summarize(samp.samples, t0, t1))
     else: info.update(summarize(samp.samples, 0, 1e18))
     # screenshot -> png + blank check
@@ -209,7 +224,7 @@ def median(xs):
     xs = [x for x in xs if x is not None]; return statistics.median(xs) if xs else None
 
 def dir_size(engine):
-    mf = os.path.join(HERE, 'manifests', f'{engine}.txt'); base = os.path.join(ROOT, 'engines', {'cef': 'cef', 'servo': 'servo', 'qt': 'qt-venv', 'chromium': 'electron'}[engine])
+    mf = os.path.join(HERE, 'manifests', f'{engine}.txt'); base = os.path.join(ROOT, 'engines', {'cef': 'cef', 'servo': 'servo', 'qt': 'qt-venv', 'chromium': 'electron', 'servo-gstreamer-libs': 'servo-gst'}[engine])
     if not os.path.exists(mf): return None
     total = 0; files = 0; missing = []
     extra = []
@@ -237,14 +252,18 @@ def version_of(engine):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--engine', required=True, choices=['cef', 'servo', 'qt', 'chromium'])
+    ap.add_argument('--engine', default='cef', choices=['cef', 'servo', 'qt', 'chromium'])
     ap.add_argument('--mode', default='software', choices=['software', 'gpu'])
-    ap.add_argument('--out', required=True); ap.add_argument('--runs', type=int, default=3)
+    ap.add_argument('--out', default='.'); ap.add_argument('--runs', type=int, default=3)
     ap.add_argument('--ns', default='1000,5000,10000,20000'); ap.add_argument('--variants', default='webgl,canvas2d')
     ap.add_argument('--warmup', type=float, default=3); ap.add_argument('--duration', type=float, default=10)
+    ap.add_argument('--extra-flags', default='', help='extra Chromium switches for every Chromium-based engine (space separated)')
+    ap.add_argument('--tag', default='', help='suffix for the result file/screenshots when --extra-flags is used, e.g. swcomp')
+    ap.add_argument('--print-machine-id', action='store_true')
     ap.add_argument('--evidence-only', action='store_true'); ap.add_argument('--smoke', action='store_true')
     a = ap.parse_args()
-    engine = a.engine; prerequisite(engine)
+    if a.print_machine_id: print(machine_info(a.mode)['machine_id']); return
+    EXTRA['flags'] = a.extra_flags.split(); engine = a.engine; prerequisite(engine); sfx = f'-{a.tag}' if a.tag else ''
     out_root = os.path.abspath(a.out); os.makedirs(out_root, exist_ok=True); ctx_out_root[0] = out_root
     machine = machine_info(a.mode)
     json.dump(machine, open(os.path.join(out_root, 'machine.json'), 'w'), indent=1)
@@ -252,20 +271,20 @@ def main():
     disp = Display(a.mode)
     ctx = {'state': state, 'port': srv.server_address[1], 'mode': a.mode, 'display': disp}
     result = {'engine': engine, 'version': version_of(engine), 'mode': a.mode, 'machine_id': machine['machine_id'],
-              'date_utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'flags': flags_for(a.mode) + (['--no-sandbox'] if engine != 'servo' else []),
-              'config': {'viewport': '800x600', 'warmup_s': a.warmup, 'duration_s': a.duration, 'runs': a.runs, 'seed': 1}, 'size_on_disk': dir_size(engine)}
+              'date_utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'tag': a.tag, 'flags': (flags_for(a.mode, engine) + ['--no-sandbox']) if engine != 'servo' else ['(servoshell has no Chromium flags)'],
+              'config': {'viewport': '800x600', 'warmup_s': a.warmup, 'duration_s': a.duration, 'runs': a.runs, 'seed': 1}, 'size_on_disk': dir_size(engine), **({'size_on_disk_extra_gstreamer_runtime': dir_size('servo-gstreamer-libs')} if engine == 'servo' else {})}
     try:
         print(f'[{engine}] probe + evidence screenshots', flush=True)
         shots = {}
         p = run_once(ctx, engine, 'probe.html', {}, shot=True)
         result['probe'] = p.get('probe'); result['probe_run'] = {k: v for k, v in p.items() if k not in ('page', 'probe', '_out', 'screenshot_tmp')}
         result['log_probe_run'] = ctx['logs'][-1].splitlines()[-40:]
-        shots['probe'] = save_shot(p, os.path.join(out_root, 'screenshots'), f'{engine}-probe'); shutil.rmtree(p['_out'], True)
+        shots['probe'] = save_shot(p, os.path.join(out_root, 'screenshots'), f'{engine}{sfx}-probe'); shutil.rmtree(p['_out'], True)
         if result['probe'] is None: print(f'[{engine}] no probe result: {p.get("error")}', flush=True)
         ev_ns = [1000, 10000]
         for n in ev_ns:
             e = run_once(ctx, engine, 'bench.html', {'variant': 'webgl', 'n': n, 'seed': 1, 'warmup': 2, 'duration': 8, 'run': 0}, shot=True)
-            shots[f'bunnymark-n{n}'] = save_shot(e, os.path.join(out_root, 'screenshots'), f'{engine}-n{n}'); shutil.rmtree(e['_out'], True)
+            shots[f'bunnymark-n{n}'] = save_shot(e, os.path.join(out_root, 'screenshots'), f'{engine}{sfx}-n{n}'); shutil.rmtree(e['_out'], True)
         result['screenshots'] = shots
         result['engine_log_tail'] = ctx['logs'][0].splitlines()[-30:]
         if not a.evidence_only:
@@ -278,7 +297,7 @@ def main():
                         print(f'[{engine}] run {r}/{a.runs} {v} N={n}', flush=True)
                         x = run_once(ctx, engine, 'bench.html', {'variant': v, 'n': n, 'seed': 1, 'warmup': a.warmup, 'duration': a.duration, 'run': r})
                         shutil.rmtree(x.pop('_out', ''), True)
-                        runs.append({'run': r, 'variant': v, 'n': n, **{k: x.get(k) for k in ('ok', 'error', 'page', 'host_fps', 'peak_rss_mb', 'peak_pss_mb', 'peak_procs', 'mean_cpu_pct', 'start_to_first_host_frame_ms', 'start_to_first_raf_ms', 'start_to_page_request_ms')}})
+                        runs.append({'run': r, 'variant': v, 'n': n, **{k: x.get(k) for k in ('ok', 'error', 'page', 'host_fps', 'peak_rss_mb', 'peak_pss_mb', 'peak_procs', 'mean_cpu_pct', 'background_cpu_pct', 'loadavg_before', 'start_to_first_host_frame_ms', 'start_to_first_raf_ms', 'start_to_page_request_ms')}})
             result['runs'] = runs
             agg = {}
             for v in variants:
@@ -287,12 +306,12 @@ def main():
                     pg = lambda k: median([r['page'].get(k) for r in rs])
                     agg[f'{v}/{n}'] = {'variant': v, 'n': n, 'ok_runs': len(rs), 'fps_mean': pg('fps_mean'), 'fps_p5': pg('fps_p5'), 'frametime_p95_ms': pg('frametime_p95_ms'),
                         'host_fps': median([r['host_fps'] for r in rs]), 'peak_rss_mb': median([r['peak_rss_mb'] for r in rs]), 'peak_pss_mb': median([r['peak_pss_mb'] for r in rs]),
-                        'mean_cpu_pct': median([r['mean_cpu_pct'] for r in rs]), 'start_first_host_frame_ms': median([r['start_to_first_host_frame_ms'] for r in rs]),
+                        'mean_cpu_pct': median([r['mean_cpu_pct'] for r in rs]), 'background_cpu_pct': median([r['background_cpu_pct'] for r in rs]), 'start_first_host_frame_ms': median([r['start_to_first_host_frame_ms'] for r in rs]),
                         'start_first_raf_ms': median([r['start_to_first_raf_ms'] for r in rs])}
             result['median'] = agg
     finally:
         disp.close(); srv.shutdown()
-    fn = os.path.join(out_root, f'{engine}.{a.mode}.json'); json.dump(result, open(fn, 'w'), indent=1)
+    fn = os.path.join(out_root, f'{engine}.{a.mode}{sfx}.json'); json.dump(result, open(fn, 'w'), indent=1)
     print(f'[{engine}] wrote {os.path.relpath(fn, ROOT)}')
 
 if __name__ == '__main__': main()

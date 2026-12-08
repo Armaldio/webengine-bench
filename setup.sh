@@ -33,13 +33,20 @@ setup_cef(){ fetch cef
 
 setup_servo(){ fetch servo
   if [ ! -d engines/servo ]; then mkdir -p engines/servo && tar -xzf "$DL/servo.tar.gz" -C engines/servo --strip-components=1; fi
-  free_archive servo.tar.gz; }
+  free_archive servo.tar.gz
+  # servoshell links GStreamer dynamically; there is no root, so a pinned user-level conda-forge env supplies it.
+  if [ ! -d engines/servo-gst/lib ]; then
+    fetch micromamba; cp "$DL/micromamba" engines/micromamba; chmod +x engines/micromamba
+    MAMBA_ROOT_PREFIX="$PWD/engines/mamba-root" engines/micromamba create -y -q -p engines/servo-gst --file locks/servo-gst.explicit.txt
+    rm -rf engines/mamba-root engines/micromamba   # package cache + tool are not needed to run
+  fi
+  free_archive micromamba; }
 
 setup_chromium(){ fetch electron
   if [ ! -d engines/electron ]; then mkdir -p engines/electron && unzip -q "$DL/electron.zip" -d engines/electron; chmod +x engines/electron/electron; fi
   free_archive electron.zip; }
 
-setup_qt(){ for n in pyside6 pyside6-essentials pyside6-addons shiboken6; do fetch $n; done
+setup_qt(){ for n in pyside6 pyside6-essentials pyside6-addons pyside6-webengine shiboken6; do fetch $n; done
   if [ ! -d engines/qt-venv ]; then
     python3 -m venv engines/qt-venv
     engines/qt-venv/bin/pip install -q --no-index --no-deps "$DL"/*.whl
