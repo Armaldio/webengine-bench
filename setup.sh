@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Download + verify (SHA-256 from versions.lock) + unpack the engines into engines/ (git-ignored).
-# Usage: ./setup.sh [cef|servo|qt|chromium|all]   (default: all). Idempotent.
+# Usage: ./setup.sh [cef|servo|qt|chromium|wpe|all]   (default: all). Idempotent.
 set -euo pipefail
 cd "$(dirname "$0")"
 WHAT="${1:-all}"
@@ -31,6 +31,10 @@ setup_cef(){ fetch cef
   if [ ! -d engines/cef ]; then mkdir -p engines/cef && tar -xjf "$DL/cef.tar.bz2" -C engines/cef --strip-components=1; fi
   free_archive cef.tar.bz2; }
 
+setup_wpe(){ fetch wpe
+  if [ ! -d engines/wpe/bin ]; then mkdir -p engines/wpe && tar -xJf "$DL/wpe.tar.xz" -C engines/wpe; fi
+  free_archive wpe.tar.xz; }
+
 setup_servo(){ fetch servo
   if [ ! -d engines/servo ]; then mkdir -p engines/servo && tar -xzf "$DL/servo.tar.gz" -C engines/servo --strip-components=1; fi
   free_archive servo.tar.gz
@@ -55,8 +59,8 @@ setup_qt(){ for n in pyside6 pyside6-essentials pyside6-addons pyside6-webengine
 
 setup_pixi
 case "$WHAT" in
-  cef) setup_cef;; servo) setup_servo;; qt) setup_qt;; chromium) setup_chromium;;
-  all) setup_cef; setup_servo; setup_qt; setup_chromium;;
-  *) echo "usage: $0 [cef|servo|qt|chromium|all]" >&2; exit 2;;
+  cef) setup_cef;; servo) setup_servo;; wpe) setup_wpe;; qt) setup_qt;; chromium) setup_chromium;;
+  all) setup_cef; setup_servo; setup_qt; setup_chromium; setup_wpe;;
+  *) echo "usage: $0 [cef|servo|qt|chromium|wpe|all]" >&2; exit 2;;
 esac
 echo "setup: done"

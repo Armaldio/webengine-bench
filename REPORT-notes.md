@@ -20,6 +20,7 @@ numbers are dominated by *which software rasterizer ran*, not by the engine:
 | Servo 0.8.0 | yes (page request + first rAF logged) | **off by default** (`getContext('webgl2')` returns null; Pixi falls back to WebGL1). With `--pref=dom_webgl2_enabled=true` WebGL2 works and the full matrix was re-run (`servo.software-webgl2.json`) — WebGL2 is still an open feature-tracking item upstream with known missing pieces (servo/servo#41394) | all three non-blank in both configurations, taken through Servo's WebDriver |
 | Qt WebEngine 6.12.1 (Chromium 140) | yes (`[qthost] loaded …`) | yes, ANGLE/llvmpipe | all three non-blank (needed `--disable-gpu-compositing`; without it the grab was a blank image and the browser process crashed with SIGTRAP) |
 | Chromium baseline (Electron 45.6.2, Chromium 156) | yes | yes | all three non-blank, via `capturePage()` |
+| WPE WebKit 2.54.4 (MiniBrowser bundle, `--headless`, WebDriver) | yes | yes (`WebGL 2.0`; renderer strings are masked by WebKit) | all three non-blank, 800x600 over WebDriver |
 
 No engine produced a blank or failed run (see "Failed runs": none). Observations worth knowing: CEF helper processes print
 `*** stack smashing detected ***` while shutting down although the host exits with code 0 (cause not investigated; it is possibly an artefact of building the
@@ -31,7 +32,16 @@ host with this machine's GCC 16 hardening flags); CEF needs `--no-sandbox` (the 
 |---|---|---|---|---|
 | (a) renders Construct-style WebGL/2D games correctly | **1st** — WebGL2, Canvas2D, Pixi bunnymark correct on the host-side pixels *(measured)* | **2nd/tie** — same, with caveats: needs software compositing here; frames come from `grab()` polling, not a paint callback *(measured)* | **3rd** — WebGL2 is off by default; with the experimental pref it runs the bunnymark in WebGL2 at the same speed as WebGL1 *(measured)*, but upstream lists missing pieces (servo/servo#41394), so completeness for real games is unproven; the real export was not tried | Chromium-based engines run the same JS/GL stack as the baseline, so compatibility with Chromium-targeted games is expected *(documentation/inference, not measured on a Construct export)* |
 | (b) multi-platform | Linux x64 **verified**. Windows/macOS/Linux builds and shared-texture OSR (`OnAcceleratedPaint`) are documented by CEF *(assumed, header comments read)* | Linux **verified**. Windows/macOS/Linux builds are documented by Qt *(assumed)* | Linux x64 **verified**. Release assets exist for Windows, macOS, Linux (x64/arm64), Android, OHOS *(verified from the release listing, not run)*. Embedding is via libservo; servoshell has no per-frame host callback *(measured: none)* | Windows/macOS were **not** run |
-| (c) small | 516 MB (libcef alone 483 MB stripped) — **largest**; manifest validated by a staged run | 306 MB (Qt libs + QtWebEngineProcess + resources; Python/PySide excluded) | **132 MB** + ~32 MB GStreamer shared libs (system-provided on most desktops) — **smallest** | Electron baseline: 261 MB. Manifests are file lists; only the CEF one was verified by running from a staged copy |
+| (c) small | 516 MB (libcef alone 483 MB stripped) — **largest**; manifest validated by a staged run | 306 MB (Qt libs + QtWebEngineProcess + resources; Python/PySide excluded) | **132 MB** + ~15 MB GStreamer shared libs (system-provided on most desktops; an earlier revision said 32 MB because symlinks were double-counted) — **smallest** | Electron baseline: 261 MB. Manifests are file lists; only the CEF one was verified by running from a staged copy |
+
+### WPE WebKit (the non-Chromium engine added later)
+
+| criterion | WPE WebKit 2.54.4 | notes |
+|---|---|---|
+| (a) renders WebGL2 / Canvas2D games | **works** — WebGL 2.0, Pixi BunnyMark correct on host-side pixels, 3/3 runs in every cell *(measured)* | speed in the table above; only comparable to the others once the rasterizer is equal, which WebKit does not let us confirm (renderer string masked) |
+| (b) multi-platform | Linux x64 **verified** (official bundle). WPE targets Linux/embedded; **no Windows/macOS WPE**. On macOS the equivalent is WKWebView, on Windows WebView2 (Chromium) *(documentation, not run)* | a Linux-only answer to a cross-platform question |
+| (c) small | **787 MB** as shipped (core `libWPEWebKit` ~140 MB; the rest is a bundled libc/Mesa/ICU that a system install would not carry) — **largest bundle**; a distro install would be ~150 MB (Arch `wpewebkit` package listing, not measured) | not directly comparable with the file-list manifests above |
+| host frame access | WPE has a headless backend that exports frames (documented, WebKit sources read); **not exercised here** — this benchmark drove MiniBrowser over WebDriver | so no host frames/s and no demonstration that a host can own Present |
 
 ## Which engine I would pick
 
@@ -41,6 +51,7 @@ host with this machine's GCC 16 hardening flags); CEF needs `--no-sandbox` (the 
   (`OnPaint`, and a documented shared-texture path for GPU frames) so the host can own the window and Present, and no visible off-screen overhead against plain Chromium.
 - Qt WebEngine gets the same web platform (an older Chromium, 140) but wraps it in a large Qt dependency, needed a non-default flag to work off-screen,
   and exposes frames through polled `grab()` rather than a paint callback — a worse fit for "host owns Present".
+- WPE WebKit proves a non-Chromium engine with WebGL2 can run the page, but it is Linux-only and its frame export was not tested; keep it as the fallback to watch if Chromium must be avoided.
 - Servo is the smallest and fastest to start, and WebGL2 is available behind an experimental pref (incomplete upstream), but its shell offers no frame callback and
   embedding means libservo; it is worth re-evaluating later, not now.
 - This is a ranking from **software-rendering evidence on one 2-core machine**. It should be confirmed with `--mode gpu` (especially the `OnAcceleratedPaint` path) before committing.
@@ -55,9 +66,9 @@ host with this machine's GCC 16 hardening flags); CEF needs `--no-sandbox` (the 
 | Steam overlay hooking, Steamworks | **out of scope**, not tested; "host owns Present" is an argument from the API shape, not a demonstration |
 | Real Construct exports | **not tested** — only PixiJS 7.4.3 BunnyMark and a Canvas2D equivalent |
 | CEF via `cef-rs` | **not attempted** (a C++ host was used instead); rust-binding behaviour is unknown |
-| Host frames/s comparability | CEF = paint callbacks, Qt = grab count capped near 62/s, Servo/Electron = none; not like-for-like |
-| Memory | RSS sums count shared pages once per process (PSS is given); engines have different process models (CEF 11 processes, Electron 6, Qt 4, Servo 1) |
-| Size on disk | file-list estimates; verified by a staged run only for CEF; Qt excludes Python/PySide; Servo excludes GStreamer (listed separately) |
+| Host frames/s comparability | CEF = paint callbacks, Qt = grab count capped near 62/s, Servo/WPE/Electron = none; not like-for-like |
+| Memory | RSS sums count shared pages once per process (PSS is given); engines have different process models (CEF 11 processes, Electron 6, Qt 4, WPE 4, Servo 1) |
+| Size on disk | file-list estimates; verified by a staged run only for CEF; Qt excludes Python/PySide; Servo excludes GStreamer (listed separately); WPE counts its whole bundle incl. bundled libc/Mesa/ICU |
 | Stability over long sessions | only 13-second runs were made |
 
 Documentation-sourced (not measured here): cross-platform availability of all engines, CEF's shared-texture OSR on Windows/macOS/Linux, Qt WebEngine's platform support.

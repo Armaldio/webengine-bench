@@ -1,6 +1,6 @@
 # webengine-bench
 
-Off-screen rendering benchmark for three embeddable web engines, built to answer one question: **which light,
+Off-screen rendering benchmark for embeddable web engines (CEF, Qt WebEngine, Servo, WPE WebKit, plus an Electron baseline), built to answer one question: **which light,
 cross-platform engine can host HTML5 (Construct-style, WebGL/Canvas2D) games when the host process owns the
 window and the Present call?** (so a host-side overlay can hook it).
 
@@ -9,6 +9,7 @@ window and the Present call?** (so a host-side overlay can hook it).
 | `cef` | CEF 158 in windowless (off-screen) mode | small C++ host (`harness/cef`), frames counted in `OnPaint` |
 | `servo` | Servo 0.8.0 (`servoshell`, published binary) | `--headless`, screenshots over its WebDriver |
 | `qt` | Qt WebEngine 6.12 (PySide6 6.12.1) | `QWebEngineView` under `QT_QPA_PLATFORM=offscreen`, `grab()` on a timer |
+| `wpe` | WPE WebKit 2.54.4 (official stable MiniBrowser bundle, non-Chromium) | `WPEWebDriver` launches `MiniBrowser --headless --size=800x600`; page + screenshots over WebDriver |
 | `chromium` | baseline: Chromium in Electron 45 under Xvfb | plain window, same page, same switches |
 
 The results of the first run (software rendering on a 2-core VM, no GPU) are in [`REPORT.md`](REPORT.md).
@@ -49,7 +50,7 @@ Disk: about 4 GB free during setup/build (≈ 2.2 GB of engines + the CEF build 
 ./run.sh --engine qt --quick   # one engine, 1 run, 2 sizes — a smoke test
 ```
 
-`./run.sh [--engine cef|servo|qt|chromium|all] [--mode software|gpu] [--runs N] [--quick] [--extra-flags "..." --tag name]`
+`./run.sh [--engine cef|servo|qt|chromium|wpe|all] [--mode software|gpu] [--runs N] [--quick] [--extra-flags "..." --tag name]`
 
 - `--mode software`: Chromium switches `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader
   --ignore-gpu-blocklist`, and its own Xvfb when there is no display. (`--no-sandbox` is passed to CEF/Electron/Qt
@@ -128,7 +129,8 @@ results/<machine>/<date>/     committed raw results, screenshots, generated repo
 - **Qt needs `--disable-gpu-compositing` in software mode** (recorded as a flag in its result file): with GPU compositing,
   Qt WebEngine under the `offscreen` platform crashed (SIGTRAP) in this environment, and `grab()` returns no web pixels.
   Qt also picks llvmpipe (Mesa GL) instead of SwiftShader. Hence the extra `swcomp` (software compositing) and `llvmpipe` (`--use-angle=gl`, the rasterizer Qt and Servo used) passes for CEF and Electron: without them the engines are not compared on the same rasterizer.
-- **Host frames/s are not the same thing across engines** (CEF: real paint callbacks; Qt: grab count on a timer; Servo/Electron: none).
+- **Host frames/s are not the same thing across engines** (CEF: real paint callbacks; Qt: grab count on a timer; Servo/WPE/Electron: none).
+- **WPE WebKit** hides its GPU/renderer strings (`Apple GPU`, spoofed), so which rasterizer ran is inferred (no GPU here, so Mesa software). The stable bundle URL in `versions.lock` is retired by Igalia after a while: bump the pin if `./setup.sh wpe` 404s. The bundle ships its own libc/Mesa/ICU (`sys/`, 641 MB); the size column counts the whole bundle.
 - **Servo 0.8.0 has WebGL2 off by default** (the default run uses WebGL1; incomplete upstream, servo/servo#41394). The `webgl2` pass re-runs it with `--pref=dom_webgl2_enabled=true`:
   `./run.sh --engine servo --extra-flags "--pref=dom_webgl2_enabled=true" --tag webgl2` (for Servo, `--extra-flags` are servoshell arguments, for the others Chromium switches).
 - Size on disk comes from manifests; a staged "run from only these files" check was done for CEF only (it passed).

@@ -50,3 +50,6 @@ rel = [os.path.relpath(p, base) for p in cl if p.startswith(base)]
 rel += ['libexec/QtWebEngineProcess', 'resources', 'translations/qtwebengine_locales/en-US.pak', 'plugins/platforms/libqoffscreen.so']
 w('qt', 'engines/qt-venv/lib/python3.14/site-packages/PySide6/Qt', rel)
 print('manifests written')
+
+# WPE WebKit: the whole MiniBrowser bundle as shipped by WebKit (includes its own libc/mesa/icu under sys/); core libWPEWebKit alone is ~140 MB
+w('wpe', 'engines/wpe', ['bin', 'lib', 'share', 'sys', 'MiniBrowser', 'WPEWebDriver'])

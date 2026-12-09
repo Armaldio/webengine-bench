@@ -15,12 +15,13 @@ Config: viewport 800x600, BunnyMark seed 1, 3 s warm-up + 10 s measured, 3 runs 
 | CEF (OSR, C++ host) | 158.0.7+g8900448+chromium-158.0.8127.108 | yes | 516 MB | 5.5 | 1.0 | 0.5 | 0.3 | 3.0 / 0.6 | 1128 | 0.55 |
 | CEF (OSR, C++ host) + `--use-angle=gl --disable-gpu-compositing` | 158.0.7+g8900448+chromium-158.0.8127.108 | yes | 516 MB | 54.1 | 14.1 | 7.1 | 3.6 | 54.1 / 7.2 | 1012 | 0.43 |
 | CEF (OSR, C++ host) + `--disable-gpu-compositing` | 158.0.7+g8900448+chromium-158.0.8127.108 | yes | 516 MB | 8.9 | 1.8 | 0.8 | 0.5 | 9.0 / 0.9 | 959 | 0.39 |
-| Servo (servoshell, headless) | Servo 0.8.0 (servoshell 0.8.0-4e136d8ef) | off by default (WebGL1 only) | 132 MB (+32 MB GStreamer) | 33.8 | 12.1 | 6.2 | 3.4 | – (no host callback) | 329 | 0.31 (page rAF) |
-| Servo (servoshell, headless) + `--pref=dom_webgl2_enabled=true` | Servo 0.8.0 (servoshell 0.8.0-4e136d8ef) | yes, behind an experimental pref | 132 MB (+32 MB GStreamer) | 34.0 | 12.5 | 7.2 | 3.6 | – (no host callback) | 331 | 0.31 (page rAF) |
+| Servo (servoshell, headless) | Servo 0.8.0 (servoshell 0.8.0-4e136d8ef) | off by default (WebGL1 only) | 132 MB (+15 MB GStreamer) | 33.8 | 12.1 | 6.2 | 3.4 | – (no host callback) | 329 | 0.31 (page rAF) |
+| Servo (servoshell, headless) + `--pref=dom_webgl2_enabled=true` | Servo 0.8.0 (servoshell 0.8.0-4e136d8ef) | yes, behind an experimental pref | 132 MB (+15 MB GStreamer) | 34.0 | 12.5 | 7.2 | 3.6 | – (no host callback) | 331 | 0.31 (page rAF) |
 | Qt WebEngine (PySide6, offscreen) | PySide6 6.12.1 / Qt 6.12.1 | yes | 306 MB | 35.2 | 13.1 | 6.6 | 3.5 | 62.5 / 62.5 | 562 | 0.53 |
 | Chromium baseline (Electron, Xvfb window) | Electron 45.6.2 | yes | 261 MB | 9.0 | 1.7 | 1.0 | 0.5 | – (no host callback) | 661 | 0.57 (page rAF) |
 | Chromium baseline (Electron, Xvfb window) + `--use-angle=gl --disable-gpu-compositing` | Electron 45.6.2 | yes | 261 MB | 54.4 | 13.4 | 7.0 | 3.6 | – (no host callback) | 695 | 0.46 (page rAF) |
 | Chromium baseline (Electron, Xvfb window) + `--disable-gpu-compositing` | Electron 45.6.2 | yes | 261 MB | 9.2 | 1.8 | 1.0 | 0.5 | – (no host callback) | 643 | 0.44 (page rAF) |
+| WPE WebKit (MiniBrowser, headless) | WPE WebKit 2.54.4 (MiniBrowser bundle, stable) | yes | 787 MB | 42.8 | 11.4 | 5.8 | 2.9 | – (no host callback) | 554 | 0.77 (page rAF) |
 
 fps = in-page `requestAnimationFrame` mean over the measured window. Host frames/s = frames the host process received (CEF `OnPaint`; Qt = successful `QWidget.grab()` calls on a 16 ms timer, so capped near 62/s; Servo and the Electron baseline expose no per-frame host callback). Peak RSS = sum of VmRSS over the whole process tree (shared pages are counted once per process; PSS is in the detail tables). "Size on disk" = minimal shippable runtime from `harness/manifests/*.txt` (debug symbols stripped, en-US locale only); not validated by a staged run unless the notes say so.
 
@@ -37,6 +38,7 @@ fps = in-page `requestAnimationFrame` mean over the measured window. Host frames
 | Chromium baseline (Electron, Xvfb window) | ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver) | WebGL 2.0 (OpenGL ES 3.0 Chromium) | `Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.129 Electron/45.6.2 S` | ok (2760 colours) / ok (1004 colours) / ok (1024 colours) |
 | Chromium baseline (Electron, Xvfb window) + `--use-angle=gl --disable-gpu-compositing` | ANGLE (Mesa, llvmpipe (LLVM 23.1.4 256 bits), OpenGL 4.6) | WebGL 2.0 (OpenGL ES 3.0 Chromium) | `Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.129 Electron/45.6.2 S` | ok (2754 colours) / ok (1768 colours) / ok (1538 colours) |
 | Chromium baseline (Electron, Xvfb window) + `--disable-gpu-compositing` | ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver) | WebGL 2.0 (OpenGL ES 3.0 Chromium) | `Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.129 Electron/45.6.2 S` | ok (2755 colours) / ok (1064 colours) / ok (982 colours) |
+| WPE WebKit (MiniBrowser, headless) | Apple GPU | WebGL 2.0 | `Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15` | ok (2754 colours) / ok (1729 colours) / ok (1576 colours) |
 
 **CEF (OSR, C++ host)**
 
@@ -73,6 +75,10 @@ fps = in-page `requestAnimationFrame` mean over the measured window. Host frames
 **Chromium baseline (Electron, Xvfb window) + `--disable-gpu-compositing`**
 
 <img width="260" alt="chromium probe" src="results/88d7c35ccb2e/2026-12-08/screenshots/chromium-swcomp-probe.png"> <img width="260" alt="chromium bunnymark-n1000" src="results/88d7c35ccb2e/2026-12-08/screenshots/chromium-swcomp-n1000.png"> <img width="260" alt="chromium bunnymark-n10000" src="results/88d7c35ccb2e/2026-12-08/screenshots/chromium-swcomp-n10000.png">
+
+**WPE WebKit (MiniBrowser, headless)**
+
+<img width="260" alt="wpe probe" src="results/88d7c35ccb2e/2026-12-08/screenshots/wpe-probe.png"> <img width="260" alt="wpe bunnymark-n1000" src="results/88d7c35ccb2e/2026-12-08/screenshots/wpe-n1000.png"> <img width="260" alt="wpe bunnymark-n10000" src="results/88d7c35ccb2e/2026-12-08/screenshots/wpe-n10000.png">
 
 ## Detail — webgl variant (median of runs)
 
@@ -114,6 +120,10 @@ fps = in-page `requestAnimationFrame` mean over the measured window. Host frames
 | Chromium baseline (Electron, Xvfb window) + `--disable-gpu-compositing` | 5000 | 1.8 | 1.5 | 650 | – | 624 | 313 | 190 | 6 | 3/3 |
 | Chromium baseline (Electron, Xvfb window) + `--disable-gpu-compositing` | 10000 | 1.0 | 0.9 | 1100 | – | 643 | 330 | 191 | 6 | 3/3 |
 | Chromium baseline (Electron, Xvfb window) + `--disable-gpu-compositing` | 20000 | 0.5 | 0.5 | 2217 | – | 670 | 355 | 191 | 6 | 3/3 |
+| WPE WebKit (MiniBrowser, headless) | 1000 | 42.8 | 34.5 | 29 | – | 528 | 362 | 173 | 4 | 3/3 |
+| WPE WebKit (MiniBrowser, headless) | 5000 | 11.4 | 9.3 | 107 | – | 540 | 373 | 182 | 4 | 3/3 |
+| WPE WebKit (MiniBrowser, headless) | 10000 | 5.8 | 5.0 | 202 | – | 554 | 388 | 181 | 4 | 3/3 |
+| WPE WebKit (MiniBrowser, headless) | 20000 | 2.9 | 2.5 | 395 | – | 584 | 418 | 183 | 4 | 3/3 |
 
 ## Detail — canvas2d variant (median of runs)
 
@@ -155,6 +165,10 @@ fps = in-page `requestAnimationFrame` mean over the measured window. Host frames
 | Chromium baseline (Electron, Xvfb window) + `--disable-gpu-compositing` | 5000 | 57.0 | 30.1 | 33 | – | 656 | 351 | 100 | 6 | 3/3 |
 | Chromium baseline (Electron, Xvfb window) + `--disable-gpu-compositing` | 10000 | 34.9 | 29.9 | 33 | – | 655 | 350 | 105 | 6 | 3/3 |
 | Chromium baseline (Electron, Xvfb window) + `--disable-gpu-compositing` | 20000 | 17.6 | 15.0 | 67 | – | 658 | 353 | 103 | 6 | 3/3 |
+| WPE WebKit (MiniBrowser, headless) | 1000 | 33.2 | 27.0 | 37 | – | 519 | 354 | 174 | 4 | 3/3 |
+| WPE WebKit (MiniBrowser, headless) | 5000 | 9.7 | 7.8 | 128 | – | 522 | 357 | 169 | 4 | 3/3 |
+| WPE WebKit (MiniBrowser, headless) | 10000 | 5.5 | 4.6 | 218 | – | 527 | 361 | 171 | 4 | 3/3 |
+| WPE WebKit (MiniBrowser, headless) | 20000 | 2.8 | 2.3 | 426 | – | 533 | 368 | 172 | 4 | 3/3 |
 
 ## Run noise (this machine is shared)
 
@@ -171,6 +185,7 @@ fps = in-page `requestAnimationFrame` mean over the measured window. Host frames
 | Chromium baseline (Electron, Xvfb window) | 9 | 38 | 2.9 |
 | Chromium baseline (Electron, Xvfb window) + `--use-angle=gl --disable-gpu-compositing` | 8 | 20 | 2.3 |
 | Chromium baseline (Electron, Xvfb window) + `--disable-gpu-compositing` | 8 | 28 | 2.5 |
+| WPE WebKit (MiniBrowser, headless) | 13 | 30 | 2.7 |
 
 ## Failed runs
 
@@ -187,6 +202,7 @@ none
 - **Chromium baseline (Electron, Xvfb window)**: `./engines/electron/electron --no-sandbox --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist ./harness/electron/main.js` (page URL appended by the harness; `chromium.software.json`)
 - **Chromium baseline (Electron, Xvfb window) + `--use-angle=gl --disable-gpu-compositing`**: `./engines/electron/electron --no-sandbox --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist --use-gl=angle --use-angle=gl --disable-gpu-compositing ./harness/electron/main.js` (page URL appended by the harness; `chromium.software-llvmpipe.json`)
 - **Chromium baseline (Electron, Xvfb window) + `--disable-gpu-compositing`**: `./engines/electron/electron --no-sandbox --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist --disable-gpu-compositing ./harness/electron/main.js` (page URL appended by the harness; `chromium.software-swcomp.json`)
+- **WPE WebKit (MiniBrowser, headless)**: `./engines/wpe/WPEWebDriver --port=56627` (page URL appended by the harness; `wpe.software.json`)
 
 ## How to read the table above
 
@@ -210,6 +226,7 @@ numbers are dominated by *which software rasterizer ran*, not by the engine:
 | Servo 0.8.0 | yes (page request + first rAF logged) | **off by default** (`getContext('webgl2')` returns null; Pixi falls back to WebGL1). With `--pref=dom_webgl2_enabled=true` WebGL2 works and the full matrix was re-run (`servo.software-webgl2.json`) — WebGL2 is still an open feature-tracking item upstream with known missing pieces (servo/servo#41394) | all three non-blank in both configurations, taken through Servo's WebDriver |
 | Qt WebEngine 6.12.1 (Chromium 140) | yes (`[qthost] loaded …`) | yes, ANGLE/llvmpipe | all three non-blank (needed `--disable-gpu-compositing`; without it the grab was a blank image and the browser process crashed with SIGTRAP) |
 | Chromium baseline (Electron 45.6.2, Chromium 156) | yes | yes | all three non-blank, via `capturePage()` |
+| WPE WebKit 2.54.4 (MiniBrowser bundle, `--headless`, WebDriver) | yes | yes (`WebGL 2.0`; renderer strings are masked by WebKit) | all three non-blank, 800x600 over WebDriver |
 
 No engine produced a blank or failed run (see "Failed runs": none). Observations worth knowing: CEF helper processes print
 `*** stack smashing detected ***` while shutting down although the host exits with code 0 (cause not investigated; it is possibly an artefact of building the
@@ -221,7 +238,16 @@ host with this machine's GCC 16 hardening flags); CEF needs `--no-sandbox` (the 
 |---|---|---|---|---|
 | (a) renders Construct-style WebGL/2D games correctly | **1st** — WebGL2, Canvas2D, Pixi bunnymark correct on the host-side pixels *(measured)* | **2nd/tie** — same, with caveats: needs software compositing here; frames come from `grab()` polling, not a paint callback *(measured)* | **3rd** — WebGL2 is off by default; with the experimental pref it runs the bunnymark in WebGL2 at the same speed as WebGL1 *(measured)*, but upstream lists missing pieces (servo/servo#41394), so completeness for real games is unproven; the real export was not tried | Chromium-based engines run the same JS/GL stack as the baseline, so compatibility with Chromium-targeted games is expected *(documentation/inference, not measured on a Construct export)* |
 | (b) multi-platform | Linux x64 **verified**. Windows/macOS/Linux builds and shared-texture OSR (`OnAcceleratedPaint`) are documented by CEF *(assumed, header comments read)* | Linux **verified**. Windows/macOS/Linux builds are documented by Qt *(assumed)* | Linux x64 **verified**. Release assets exist for Windows, macOS, Linux (x64/arm64), Android, OHOS *(verified from the release listing, not run)*. Embedding is via libservo; servoshell has no per-frame host callback *(measured: none)* | Windows/macOS were **not** run |
-| (c) small | 516 MB (libcef alone 483 MB stripped) — **largest**; manifest validated by a staged run | 306 MB (Qt libs + QtWebEngineProcess + resources; Python/PySide excluded) | **132 MB** + ~32 MB GStreamer shared libs (system-provided on most desktops) — **smallest** | Electron baseline: 261 MB. Manifests are file lists; only the CEF one was verified by running from a staged copy |
+| (c) small | 516 MB (libcef alone 483 MB stripped) — **largest**; manifest validated by a staged run | 306 MB (Qt libs + QtWebEngineProcess + resources; Python/PySide excluded) | **132 MB** + ~15 MB GStreamer shared libs (system-provided on most desktops; an earlier revision said 32 MB because symlinks were double-counted) — **smallest** | Electron baseline: 261 MB. Manifests are file lists; only the CEF one was verified by running from a staged copy |
+
+### WPE WebKit (the non-Chromium engine added later)
+
+| criterion | WPE WebKit 2.54.4 | notes |
+|---|---|---|
+| (a) renders WebGL2 / Canvas2D games | **works** — WebGL 2.0, Pixi BunnyMark correct on host-side pixels, 3/3 runs in every cell *(measured)* | speed in the table above; only comparable to the others once the rasterizer is equal, which WebKit does not let us confirm (renderer string masked) |
+| (b) multi-platform | Linux x64 **verified** (official bundle). WPE targets Linux/embedded; **no Windows/macOS WPE**. On macOS the equivalent is WKWebView, on Windows WebView2 (Chromium) *(documentation, not run)* | a Linux-only answer to a cross-platform question |
+| (c) small | **787 MB** as shipped (core `libWPEWebKit` ~140 MB; the rest is a bundled libc/Mesa/ICU that a system install would not carry) — **largest bundle**; a distro install would be ~150 MB (Arch `wpewebkit` package listing, not measured) | not directly comparable with the file-list manifests above |
+| host frame access | WPE has a headless backend that exports frames (documented, WebKit sources read); **not exercised here** — this benchmark drove MiniBrowser over WebDriver | so no host frames/s and no demonstration that a host can own Present |
 
 ## Which engine I would pick
 
@@ -231,6 +257,7 @@ host with this machine's GCC 16 hardening flags); CEF needs `--no-sandbox` (the 
   (`OnPaint`, and a documented shared-texture path for GPU frames) so the host can own the window and Present, and no visible off-screen overhead against plain Chromium.
 - Qt WebEngine gets the same web platform (an older Chromium, 140) but wraps it in a large Qt dependency, needed a non-default flag to work off-screen,
   and exposes frames through polled `grab()` rather than a paint callback — a worse fit for "host owns Present".
+- WPE WebKit proves a non-Chromium engine with WebGL2 can run the page, but it is Linux-only and its frame export was not tested; keep it as the fallback to watch if Chromium must be avoided.
 - Servo is the smallest and fastest to start, and WebGL2 is available behind an experimental pref (incomplete upstream), but its shell offers no frame callback and
   embedding means libservo; it is worth re-evaluating later, not now.
 - This is a ranking from **software-rendering evidence on one 2-core machine**. It should be confirmed with `--mode gpu` (especially the `OnAcceleratedPaint` path) before committing.
@@ -245,9 +272,9 @@ host with this machine's GCC 16 hardening flags); CEF needs `--no-sandbox` (the 
 | Steam overlay hooking, Steamworks | **out of scope**, not tested; "host owns Present" is an argument from the API shape, not a demonstration |
 | Real Construct exports | **not tested** — only PixiJS 7.4.3 BunnyMark and a Canvas2D equivalent |
 | CEF via `cef-rs` | **not attempted** (a C++ host was used instead); rust-binding behaviour is unknown |
-| Host frames/s comparability | CEF = paint callbacks, Qt = grab count capped near 62/s, Servo/Electron = none; not like-for-like |
-| Memory | RSS sums count shared pages once per process (PSS is given); engines have different process models (CEF 11 processes, Electron 6, Qt 4, Servo 1) |
-| Size on disk | file-list estimates; verified by a staged run only for CEF; Qt excludes Python/PySide; Servo excludes GStreamer (listed separately) |
+| Host frames/s comparability | CEF = paint callbacks, Qt = grab count capped near 62/s, Servo/WPE/Electron = none; not like-for-like |
+| Memory | RSS sums count shared pages once per process (PSS is given); engines have different process models (CEF 11 processes, Electron 6, Qt 4, WPE 4, Servo 1) |
+| Size on disk | file-list estimates; verified by a staged run only for CEF; Qt excludes Python/PySide; Servo excludes GStreamer (listed separately); WPE counts its whole bundle incl. bundled libc/Mesa/ICU |
 | Stability over long sessions | only 13-second runs were made |
 
 Documentation-sourced (not measured here): cross-platform availability of all engines, CEF's shared-texture OSR on Windows/macOS/Linux, Qt WebEngine's platform support.

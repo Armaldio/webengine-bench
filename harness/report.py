@@ -4,8 +4,8 @@ usage: report.py DIR [--mode software|gpu] [--image-prefix P] [--notes FILE]"""
 import argparse, glob, json, os, sys
 
 NS = [1000, 5000, 10000, 20000]
-ORDER = ['cef', 'servo', 'qt', 'chromium']
-NAMES = {'cef': 'CEF (OSR, C++ host)', 'servo': 'Servo (servoshell, headless)', 'qt': 'Qt WebEngine (PySide6, offscreen)', 'chromium': 'Chromium baseline (Electron, Xvfb window)'}
+ORDER = ['cef', 'servo', 'qt', 'chromium', 'wpe']
+NAMES = {'cef': 'CEF (OSR, C++ host)', 'servo': 'Servo (servoshell, headless)', 'qt': 'Qt WebEngine (PySide6, offscreen)', 'wpe': 'WPE WebKit (MiniBrowser, headless)', 'chromium': 'Chromium baseline (Electron, Xvfb window)'}
 
 def f(x, d=1, unit=''):
     return '–' if x is None else f'{x:.{d}f}{unit}'
