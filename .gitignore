@@ -7,3 +7,8 @@ __pycache__/
 build/
 tmp/
 GOAL.md
+
+# third-party game screenshots from construct.sh stay local
+results/*/*/construct/screenshots/
+results/*/*/construct/logs/
+results/*/*/construct/servo-config/

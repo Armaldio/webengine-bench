@@ -1,0 +1,5 @@
+# name|url   -- public Construct 3 exports hosted on GitHub Pages. We only load them (nothing is copied into this repo).
+# Licences of the sources: MinicraftJS GPL-3.0, Helmet Piggy MIT, Poli Survivors none stated. Screenshots stay local (git-ignored) for that reason.
+minicraftjs|https://lordzintick.github.io/MinicraftJS/
+helmet-piggy|https://moordee.github.io/helmet-piggy/
+poli-survivors|https://matheus-poli.github.io/poli-survivors/

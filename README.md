@@ -61,6 +61,24 @@ Disk: about 4 GB free during setup/build (≈ 2.2 GB of engines + the CEF build 
   enables the shared-texture path and counts `OnAcceleratedPaint` frames.
 - It fails early, with a message naming the missing prerequisite and the command that fixes it.
 
+
+## Real Construct games (`./construct.sh`)
+
+The BunnyMark measures raw rendering. To check that an engine runs an *existing Construct 3 game page*, `construct.sh` loads real, public Construct 3 exports
+(`harness/construct-games.txt`: name|url, hosted by their authors on GitHub Pages; nothing is copied into this repo), checks each URL is still a Construct export
+(`generator: Scirra Construct`, `scripts/c3runtime.js`, content hashes are recorded), then screenshots it host-side at 10 / 25 / 45 s and records page state and engine log errors.
+
+```bash
+./setup.sh servo && ./setup.sh chromium && ./setup.sh wpe   # setup.sh takes one engine at a time (or ./setup.sh for all)
+./construct.sh                              # Servo (default / webgl2 / other-prefs), Chromium control, WPE; writes results/<machine>/<date>/construct/
+./construct.sh --headed --engine servo      # on a normal computer: real window, real GL/GPU and sound device
+./construct.sh --engine servo --servo-variants default --shots 10,30 --games my-games.txt
+```
+
+Output: `construct.json`, `REPORT-construct.md` (generated) and `screenshots/` + `logs/` (git-ignored: the games are other people's work, so the screenshots are not published).
+**A non-blank screenshot is not proof the game is playable**: no input is sent and no fps is measured; compare the screenshots with the Chromium control by eye.
+On a headless VPS there is no sound device, so `AudioContext` creation fails in Servo and a game that waits on audio can stall on its loading screen; use `--headed` on a desktop to rule that out.
+
 ## Running it on a GPU machine (exact commands)
 
 ```bash

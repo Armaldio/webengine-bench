@@ -43,6 +43,22 @@ host with this machine's GCC 16 hardening flags); CEF needs `--no-sandbox` (the 
 | (c) small | **787 MB** as shipped (core `libWPEWebKit` ~140 MB; the rest is a bundled libc/Mesa/ICU that a system install would not carry) — **largest bundle**; a distro install would be ~150 MB (Arch `wpewebkit` package listing, not measured) | not directly comparable with the file-list manifests above |
 | host frame access | WPE has a headless backend that exports frames (documented, WebKit sources read); **not exercised here** — this benchmark drove MiniBrowser over WebDriver | so no host frames/s and no demonstration that a host can own Present |
 
+## Real Construct games (`./construct.sh`; headless VPS, no sound device — see `results/*/*/construct/REPORT-construct.md`)
+
+Three public Construct 3 exports (MinicraftJS, Helmet Piggy, Poli Survivors) loaded in each engine, screenshots at 10 / 25 / 45 s, compared by eye with the Chromium (Electron) control. *(measured here; no input sent, no fps, so "renders" is not "playable")*
+
+| game | Servo default | Servo `webgl2` pref | Servo other prefs | WPE WebKit | Chromium control |
+|---|---|---|---|---|---|
+| Helmet Piggy | renders | **blank** | renders | renders | renders |
+| Poli Survivors | renders | renders | **blank** (blob worker blocked as mixed content) | renders | renders |
+| MinicraftJS | **stuck on loading bar** (`AudioContext` creation fails: no sound device here) | same | same | reaches the username screen | reaches the username screen |
+
+- **Do not enable Servo's experimental prefs for Construct**: each broke a different game, so there is no safe combination here; the default settings were best.
+- **WPE WebKit ran all three**, including MinicraftJS (where its `AudioContext` is created in a `suspended` state without a device). Servo's MinicraftJS stall cannot be attributed to Servo vs this VPS until it is re-run with `./construct.sh --headed` on a machine with a sound device.
+- Servo default renders Poli Survivors with ~2870 distinct colours versus 51–59 for WPE, Chromium and Servo-with-WebGL2 on the same frame size, although the screenshots look alike at a glance: Servo's default (WebGL1) path produces different pixels (texture filtering?). Cause not investigated.
+- Poli Survivors shows `Vida:` without a value on Servo default in two captures (Chromium shows `Vida: 10`); game states differed, so not claimed as a bug.
+- Servo ranks above its earlier position **for page support** (two of three games fine by default), but the audio/loading question and the pref sensitivity are open.
+
 ## Which engine I would pick
 
 **CEF in off-screen mode**, for this use case, with the caveat that size is its cost.

@@ -1,0 +1,929 @@
+{
+ "machine_id": "88d7c35ccb2e",
+ "mode": "headless",
+ "date_utc": "2026-12-09T09:34:29Z",
+ "shots_s": [
+  10,
+  25,
+  45
+ ],
+ "games": [
+  {
+   "name": "minicraftjs",
+   "url": "https://lordzintick.github.io/MinicraftJS/",
+   "verify": {
+    "url": "https://lordzintick.github.io/MinicraftJS/",
+    "index_sha256": "0edd965eabcbab13823a31dbd9c7ce5889cb2dfa8cfb498394f4e12d0b503b5d",
+    "generator_scirra_construct": true,
+    "c3runtime_sha256": "1b5f6a127f600161bd5c6b811944f60fd3fcc541eeb47b56a82d4f470b746290",
+    "c3runtime_bytes": 1807996,
+    "ok": true
+   }
+  },
+  {
+   "name": "helmet-piggy",
+   "url": "https://moordee.github.io/helmet-piggy/",
+   "verify": {
+    "url": "https://moordee.github.io/helmet-piggy/",
+    "index_sha256": "9b32143f9064b0efc26909bca3c2758359c27afad03bea7bdd03a00025f9e252",
+    "generator_scirra_construct": true,
+    "c3runtime_sha256": "6f740a1e068c4a17170fd4b053a49cf0aee5ec4f4d141258e6cb1e243e59c1ff",
+    "c3runtime_bytes": 1264413,
+    "ok": true
+   }
+  },
+  {
+   "name": "poli-survivors",
+   "url": "https://matheus-poli.github.io/poli-survivors/",
+   "verify": {
+    "url": "https://matheus-poli.github.io/poli-survivors/",
+    "index_sha256": "0b4db1435def89bbdc6dac79e89d4b5f2535abb84a685a9366576d558cade70f",
+    "generator_scirra_construct": true,
+    "c3runtime_sha256": "e9cc989c21a48e96653b123795681747c1e22459256a9cb9b4eeec1d47b63bb1",
+    "c3runtime_bytes": 1469930,
+    "ok": true
+   }
+  }
+ ],
+ "runs": [
+  {
+   "game": "minicraftjs",
+   "engine": "servo default",
+   "result": {
+    "10": {
+     "width": 800,
+     "height": 600,
+     "distinct_colours": 15,
+     "non_dominant_fraction": 0.0042,
+     "blank": true
+    },
+    "page_10": {
+     "title": "MinicraftJS",
+     "ready": "complete",
+     "canvases": [
+      [
+       800,
+       600
+      ]
+     ],
+     "text": "",
+     "audio": "ERR Failed to create audio context",
+     "webgl2": false
+    },
+    "25": {
+     "width": 800,
+     "height": 600,
+     "distinct_colours": 15,
+     "non_dominant_fraction": 0.0042,
+     "blank": true
+    },
+    "page_25": {
+     "title": "MinicraftJS",
+     "ready": "complete",
+     "canvases": [
+      [
+       800,
+       600
+      ]
+     ],
+     "text": "",
+     "audio": "ERR Failed to create audio context",
+     "webgl2": false
+    },
+    "45": {
+     "width": 800,
+     "height": 600,
+     "distinct_colours": 15,
+     "non_dominant_fraction": 0.0042,
+     "blank": true
+    },
+    "page_45": {
+     "title": "MinicraftJS",
+     "ready": "complete",
+     "canvases": [
+      [
+       800,
+       600
+      ]
+     ],
+     "text": "",
+     "audio": "ERR Failed to create audio context",
+     "webgl2": false
+    },
+    "alive_at_end": true,
+    "log_errors": [
+     "Rejection from 'audio' handler 'create-audio-context': NotSupportedError: Failed to create audio context {}",
+     "Unhandled promise rejection: NotSupportedError: Failed to create audio context"
+    ]
+   }
+  },
+  {
+   "game": "minicraftjs",
+   "engine": "servo webgl2",
+   "result": {
+    "10": {
+     "width": 800,
+     "height": 600,
+     "distinct_colours": 15,
+     "non_dominant_fraction": 0.0042,
+     "blank": true
+    },
+    "page_10": {
+     "title": "MinicraftJS",
+     "ready": "complete",
+     "canvases": [
+      [
+       800,
+       600
+      ]
+     ],
+     "text": "",
+     "audio": "ERR Failed to create audio context",
+     "webgl2": true
+    },
+    "25": {
+     "width": 800,
+     "height": 600,
+     "distinct_colours": 15,
+     "non_dominant_fraction": 0.0042,
+     "blank": true
+    },
+    "page_25": {
+     "title": "MinicraftJS",
+     "ready": "complete",
+     "canvases": [
+      [
+       800,
+       600
+      ]
+     ],
+     "text": "",
+     "audio": "ERR Failed to create audio context",
+     "webgl2": true
+    },
+    "45": {
+     "width": 800,
+     "height": 600,
+     "distinct_colours": 15,
+     "non_dominant_fraction": 0.0042,
+     "blank": true
+    },
+    "page_45": {
+     "title": "MinicraftJS",
+     "ready": "complete",
+     "canvases": [
+      [
+       800,
+       600
+      ]
+     ],
+     "text": "",
+     "audio": "ERR Failed to create audio context",
+     "webgl2": true
+    },
+    "alive_at_end": true,
+    "log_errors": [
+     "Rejection from 'audio' handler 'create-audio-context': NotSupportedError: Failed to create audio context {}",
+     "Unhandled promise rejection: NotSupportedError: Failed to create audio context"
+    ]
+   }
+  },
+  {
+   "game": "minicraftjs",
+   "engine": "servo other-prefs",
+   "result": {
+    "10": {
+     "width": 800,
+     "height": 600,
+     "distinct_colours": 15,
+     "non_dominant_fraction": 0.0042,
+     "blank": true
+    },
+    "page_10": {
+     "title": "MinicraftJS",
+     "ready": "complete",
+     "canvases": [
+      [
+       800,
+       600
+      ]
+     ],
+     "text": "",
+     "audio": "ERR Failed to create audio context",
+     "webgl2": false
+    },
+    "25": {
+     "width": 800,
+     "height": 600,
+     "distinct_colours": 15,
+     "non_dominant_fraction": 0.0042,
+     "blank": true
+    },
+    "page_25": {
+     "title": "MinicraftJS",
+     "ready": "complete",
+     "canvases": [
+      [
+       800,
+       600
+      ]
+     ],
+     "text": "",
+     "audio": "ERR Failed to create audio context",
+     "webgl2": false
+    },
+    "45": {
+     "width": 800,
+     "height": 600,
+     "distinct_colours": 15,
+     "non_dominant_fraction": 0.0042,
+     "blank": true
+    },
+    "page_45": {
+     "title": "MinicraftJS",
+     "ready": "complete",
+     "canvases": [
+      [
+       800,
+       600
+      ]
+     ],
+     "text": "",
+     "audio": "ERR Failed to create audio context",
+     "webgl2": false
+    },
+    "alive_at_end": true,
+    "log_errors": [
+     "Rejection from 'audio' handler 'create-audio-context': NotSupportedError: Failed to create audio context {}",
+     "Unhandled promise rejection: NotSupportedError: Failed to create audio context"
+    ]
+   }
+  },
+  {
+   "game": "minicraftjs",
+   "engine": "chromium (control)",
+   "result": {
+    "25": {
+     "width": 800,
+     "height": 600,
+     "distinct_colours": 19,
+     "non_dominant_fraction": 0.1188,
+     "blank": false
+    },
+    "log_errors": []
+   }
+  },
+  {
+   "game": "minicraftjs",
+   "engine": "wpe",
+   "result": {
+    "10": {
+     "width": 800,
+     "height": 600,
+     "distinct_colours": 23,
+     "non_dominant_fraction": 0.1188,
+     "blank": false
+    },
+    "page_10": {
+     "title": "MinicraftJS",
+     "ready": "complete",
+     "canvases": [
+      [
+       800,
+       600
+      ],
+      [
+       800,
+       600
+      ]
+     ],
+     "text": "",
+     "audio": "suspended",
+     "webgl2": true
+    },
+    "25": {
+     "width": 800,
+     "height": 600,
+     "distinct_colours": 23,
+     "non_dominant_fraction": 0.1188,
+     "blank": false
+    },
+    "page_25": {
+     "title": "MinicraftJS",
+     "ready": "complete",
+     "canvases": [
+      [
+       800,
+       600
+      ],
+      [
+       800,
+       600
+      ]
+     ],
+     "text": "",
+     "audio": "suspended",
+     "webgl2": true
+    },
+    "45": {
+     "width": 800,
+     "height": 600,
+     "distinct_colours": 23,
+     "non_dominant_fraction": 0.1188,
+     "blank": false
+    },
+    "page_45": {
+     "title": "MinicraftJS",
+     "ready": "complete",
+     "canvases": [
+      [
+       800,
+       600
+      ],
+      [
+       800,
+       600
+      ]
+     ],
+     "text": "",
+     "audio": "suspended",
+     "webgl2": true
+    },
+    "log_errors": []
+   }
+  },
+  {
+   "game": "helmet-piggy",
+   "engine": "servo default",
+   "result": {
+    "10": {
+     "width": 800,
+     "height": 600,
+     "distinct_colours": 357,
+     "non_dominant_fraction": 0.4283,
+     "blank": false
+    },
+    "page_10": {
+     "title": "Helmet Piggy",
+     "ready": "complete",
+     "canvases": [
+      [
+       800,
+       450
+      ]
+     ],
+     "text": "",
+     "audio": "ERR Failed to create audio context",
+     "webgl2": false
+    },
+    "25": {
+     "width": 800,
+     "height": 600,
+     "distinct_colours": 357,
+     "non_dominant_fraction": 0.4283,
+     "blank": false
+    },
+    "page_25": {
+     "title": "Helmet Piggy",
+     "ready": "complete",
+     "canvases": [
+      [
+       800,
+       450
+      ]
+     ],
+     "text": "",
+     "audio": "ERR Failed to create audio context",
+     "webgl2": false
+    },
+    "45": {
+     "width": 800,
+     "height": 600,
+     "distinct_colours": 357,
+     "non_dominant_fraction": 0.4283,
+     "blank": false
+    },
+    "page_45": {
+     "title": "Helmet Piggy",
+     "ready": "complete",
+     "canvases": [
+      [
+       800,
+       450
+      ]
+     ],
+     "text": "",
+     "audio": "ERR Failed to create audio context",
+     "webgl2": false
+    },
+    "alive_at_end": true,
+    "log_errors": []
+   }
+  },
+  {
+   "game": "helmet-piggy",
+   "engine": "servo webgl2",
+   "result": {
+    "10": {
+     "width": 800,
+     "height": 600,
+     "distinct_colours": 1,
+     "non_dominant_fraction": 0.0,
+     "blank": true
+    },
+    "page_10": {
+     "title": "Helmet Piggy",
+     "ready": "complete",
+     "canvases": [
+      [
+       800,
+       450
+      ]
+     ],
+     "text": "",
+     "audio": "ERR Failed to create audio context",
+     "webgl2": true
+    },
+    "25": {
+     "width": 800,
+     "height": 600,
+     "distinct_colours": 1,
+     "non_dominant_fraction": 0.0,
+     "blank": true
+    },
+    "page_25": {
+     "title": "Helmet Piggy",
+     "ready": "complete",
+     "canvases": [
+      [
+       800,
+       450
+      ]
+     ],
+     "text": "",
+     "audio": "ERR Failed to create audio context",
+     "webgl2": true
+    },
+    "45": {
+     "width": 800,
+     "height": 600,
+     "distinct_colours": 1,
+     "non_dominant_fraction": 0.0,
+     "blank": true
+    },
+    "page_45": {
+     "title": "Helmet Piggy",
+     "ready": "complete",
+     "canvases": [
+      [
+       800,
+       450
+      ]
+     ],
+     "text": "",
+     "audio": "ERR Failed to create audio context",
+     "webgl2": true
+    },
+    "alive_at_end": true,
+    "log_errors": []
+   }
+  },
+  {
+   "game": "helmet-piggy",
+   "engine": "servo other-prefs",
+   "result": {
+    "10": {
+     "width": 800,
+     "height": 600,
+     "distinct_colours": 357,
+     "non_dominant_fraction": 0.4283,
+     "blank": false
+    },
+    "page_10": {
+     "title": "Helmet Piggy",
+     "ready": "complete",
+     "canvases": [
+      [
+       800,
+       450
+      ]
+     ],
+     "text": "",
+     "audio": "ERR Failed to create audio context",
+     "webgl2": false
+    },
+    "25": {
+     "width": 800,
+     "height": 600,
+     "distinct_colours": 360,
+     "non_dominant_fraction": 0.4284,
+     "blank": false
+    },
+    "page_25": {
+     "title": "Helmet Piggy",
+     "ready": "complete",
+     "canvases": [
+      [
+       800,
+       450
+      ]
+     ],
+     "text": "",
+     "audio": "ERR Failed to create audio context",
+     "webgl2": false
+    },
+    "45": {
+     "width": 800,
+     "height": 600,
+     "distinct_colours": 359,
+     "non_dominant_fraction": 0.4284,
+     "blank": false
+    },
+    "page_45": {
+     "title": "Helmet Piggy",
+     "ready": "complete",
+     "canvases": [
+      [
+       800,
+       450
+      ]
+     ],
+     "text": "",
+     "audio": "ERR Failed to create audio context",
+     "webgl2": false
+    },
+    "alive_at_end": true,
+    "log_errors": []
+   }
+  },
+  {
+   "game": "helmet-piggy",
+   "engine": "chromium (control)",
+   "result": {
+    "25": {
+     "width": 800,
+     "height": 600,
+     "distinct_colours": 301,
+     "non_dominant_fraction": 0.4283,
+     "blank": false
+    },
+    "log_errors": []
+   }
+  },
+  {
+   "game": "helmet-piggy",
+   "engine": "wpe",
+   "result": {
+    "10": {
+     "width": 800,
+     "height": 600,
+     "distinct_colours": 362,
+     "non_dominant_fraction": 0.4284,
+     "blank": false
+    },
+    "page_10": {
+     "title": "Helmet Piggy",
+     "ready": "complete",
+     "canvases": [
+      [
+       800,
+       450
+      ]
+     ],
+     "text": "",
+     "audio": "suspended",
+     "webgl2": true
+    },
+    "25": {
+     "width": 800,
+     "height": 600,
+     "distinct_colours": 362,
+     "non_dominant_fraction": 0.4283,
+     "blank": false
+    },
+    "page_25": {
+     "title": "Helmet Piggy",
+     "ready": "complete",
+     "canvases": [
+      [
+       800,
+       450
+      ]
+     ],
+     "text": "",
+     "audio": "suspended",
+     "webgl2": true
+    },
+    "45": {
+     "width": 800,
+     "height": 600,
+     "distinct_colours": 362,
+     "non_dominant_fraction": 0.4283,
+     "blank": false
+    },
+    "page_45": {
+     "title": "Helmet Piggy",
+     "ready": "complete",
+     "canvases": [
+      [
+       800,
+       450
+      ]
+     ],
+     "text": "",
+     "audio": "suspended",
+     "webgl2": true
+    },
+    "log_errors": []
+   }
+  },
+  {
+   "game": "poli-survivors",
+   "engine": "servo default",
+   "result": {
+    "10": {
+     "width": 800,
+     "height": 600,
+     "distinct_colours": 2869,
+     "non_dominant_fraction": 0.4793,
+     "blank": false
+    },
+    "page_10": {
+     "title": "Poli Survivor",
+     "ready": "complete",
+     "canvases": [
+      [
+       640,
+       360
+      ]
+     ],
+     "text": "",
+     "audio": "ERR Failed to create audio context",
+     "webgl2": false
+    },
+    "25": {
+     "width": 800,
+     "height": 600,
+     "distinct_colours": 2859,
+     "non_dominant_fraction": 0.4793,
+     "blank": false
+    },
+    "page_25": {
+     "title": "Poli Survivor",
+     "ready": "complete",
+     "canvases": [
+      [
+       640,
+       360
+      ]
+     ],
+     "text": "",
+     "audio": "ERR Failed to create audio context",
+     "webgl2": false
+    },
+    "45": {
+     "width": 800,
+     "height": 600,
+     "distinct_colours": 2870,
+     "non_dominant_fraction": 0.4793,
+     "blank": false
+    },
+    "page_45": {
+     "title": "Poli Survivor",
+     "ready": "complete",
+     "canvases": [
+      [
+       640,
+       360
+      ]
+     ],
+     "text": "",
+     "audio": "ERR Failed to create audio context",
+     "webgl2": false
+    },
+    "alive_at_end": true,
+    "log_errors": []
+   }
+  },
+  {
+   "game": "poli-survivors",
+   "engine": "servo webgl2",
+   "result": {
+    "10": {
+     "width": 800,
+     "height": 600,
+     "distinct_colours": 53,
+     "non_dominant_fraction": 0.4793,
+     "blank": false
+    },
+    "page_10": {
+     "title": "Poli Survivor",
+     "ready": "complete",
+     "canvases": [
+      [
+       640,
+       360
+      ]
+     ],
+     "text": "",
+     "audio": "ERR Failed to create audio context",
+     "webgl2": true
+    },
+    "25": {
+     "width": 800,
+     "height": 600,
+     "distinct_colours": 51,
+     "non_dominant_fraction": 0.4793,
+     "blank": false
+    },
+    "page_25": {
+     "title": "Poli Survivor",
+     "ready": "complete",
+     "canvases": [
+      [
+       640,
+       360
+      ]
+     ],
+     "text": "",
+     "audio": "ERR Failed to create audio context",
+     "webgl2": true
+    },
+    "45": {
+     "width": 800,
+     "height": 600,
+     "distinct_colours": 56,
+     "non_dominant_fraction": 0.4793,
+     "blank": false
+    },
+    "page_45": {
+     "title": "Poli Survivor",
+     "ready": "complete",
+     "canvases": [
+      [
+       640,
+       360
+      ]
+     ],
+     "text": "",
+     "audio": "ERR Failed to create audio context",
+     "webgl2": true
+    },
+    "alive_at_end": true,
+    "log_errors": []
+   }
+  },
+  {
+   "game": "poli-survivors",
+   "engine": "servo other-prefs",
+   "result": {
+    "10": {
+     "width": 800,
+     "height": 600,
+     "distinct_colours": 1,
+     "non_dominant_fraction": 0.0,
+     "blank": true
+    },
+    "page_10": {
+     "title": "Poli Survivor",
+     "ready": "complete",
+     "canvases": [
+      [
+       300,
+       150
+      ]
+     ],
+     "text": "",
+     "audio": "ERR Failed to create audio context",
+     "webgl2": false
+    },
+    "25": {
+     "width": 800,
+     "height": 600,
+     "distinct_colours": 1,
+     "non_dominant_fraction": 0.0,
+     "blank": true
+    },
+    "page_25": {
+     "title": "Poli Survivor",
+     "ready": "complete",
+     "canvases": [
+      [
+       300,
+       150
+      ]
+     ],
+     "text": "",
+     "audio": "ERR Failed to create audio context",
+     "webgl2": false
+    },
+    "45": {
+     "width": 800,
+     "height": 600,
+     "distinct_colours": 1,
+     "non_dominant_fraction": 0.0,
+     "blank": true
+    },
+    "page_45": {
+     "title": "Poli Survivor",
+     "ready": "complete",
+     "canvases": [
+      [
+       300,
+       150
+      ]
+     ],
+     "text": "",
+     "audio": "ERR Failed to create audio context",
+     "webgl2": false
+    },
+    "alive_at_end": true,
+    "log_errors": [
+     "Unhandled promise rejection: InvalidStateError: The object is in an invalid state. {}",
+     "error loading script blob:// (Blocked as mixed content)"
+    ]
+   }
+  },
+  {
+   "game": "poli-survivors",
+   "engine": "chromium (control)",
+   "result": {
+    "25": {
+     "width": 800,
+     "height": 600,
+     "distinct_colours": 54,
+     "non_dominant_fraction": 0.4794,
+     "blank": false
+    },
+    "log_errors": []
+   }
+  },
+  {
+   "game": "poli-survivors",
+   "engine": "wpe",
+   "result": {
+    "10": {
+     "width": 800,
+     "height": 600,
+     "distinct_colours": 42,
+     "non_dominant_fraction": 0.4793,
+     "blank": false
+    },
+    "page_10": {
+     "title": "Poli Survivor",
+     "ready": "complete",
+     "canvases": [
+      [
+       640,
+       360
+      ]
+     ],
+     "text": "",
+     "audio": "suspended",
+     "webgl2": true
+    },
+    "25": {
+     "width": 800,
+     "height": 600,
+     "distinct_colours": 53,
+     "non_dominant_fraction": 0.4793,
+     "blank": false
+    },
+    "page_25": {
+     "title": "Poli Survivor",
+     "ready": "complete",
+     "canvases": [
+      [
+       640,
+       360
+      ]
+     ],
+     "text": "",
+     "audio": "suspended",
+     "webgl2": true
+    },
+    "45": {
+     "width": 800,
+     "height": 600,
+     "distinct_colours": 51,
+     "non_dominant_fraction": 0.4793,
+     "blank": false
+    },
+    "page_45": {
+     "title": "Poli Survivor",
+     "ready": "complete",
+     "canvases": [
+      [
+       640,
+       360
+      ]
+     ],
+     "text": "",
+     "audio": "suspended",
+     "webgl2": true
+    },
+    "log_errors": []
+   }
+  }
+ ]
+}
