@@ -82,10 +82,13 @@ def launch_spec(engine, mode, env, url, out):
         env['LD_LIBRARY_PATH'] = os.path.join(ROOT, 'engines/servo-gst/lib') + ':' + env.get('LD_LIBRARY_PATH', '')
         return [os.path.join(ROOT, 'engines/servo/servoshell'), '--headless', '--window-size=800x600', '--temporary-storage',
                 f'--config-dir={out}/servo-config', f'--webdriver={env["BENCH_WD_PORT"]}', *EXTRA['flags'], url], env   # EXTRA = servoshell args here, e.g. --pref=dom_webgl2_enabled=true
+    if engine == 'wpe':   # WPEWebDriver spawns MiniBrowser (--headless --automation); page is opened + screenshotted over WebDriver
+        env['LD_LIBRARY_PATH'] = ''
+        return [os.path.join(ROOT, 'engines/wpe/WPEWebDriver'), f'--port={env["BENCH_WD_PORT"]}'], env
     sys.exit(f'unknown engine {engine}')
 
 def prerequisite(engine):
-    need = {'chromium': 'engines/electron/electron', 'cef': 'build/cef/cefhost/cefhost', 'qt': 'engines/qt-venv/bin/python', 'servo': 'engines/servo/servoshell'}[engine]
+    need = {'chromium': 'engines/electron/electron', 'cef': 'build/cef/cefhost/cefhost', 'qt': 'engines/qt-venv/bin/python', 'servo': 'engines/servo/servoshell', 'wpe': 'engines/wpe/WPEWebDriver'}[engine]
     if not os.path.exists(os.path.join(ROOT, need)):
         sys.exit(f"bench: '{engine}' prerequisite missing ({need}). Run ./setup.sh {engine}" + (' and ./run.sh will build the host' if engine == 'cef' else ''))
 
@@ -93,8 +96,19 @@ def http_json(method, url, body=None, timeout=30):
     req = urllib.request.Request(url, method=method, data=json.dumps(body).encode() if body is not None else None, headers={'content-type': 'application/json'})
     with urllib.request.urlopen(req, timeout=timeout) as r: return json.loads(r.read() or b'{}')
 
-def webdriver_shot(port, out_png):
-    sid = http_json('POST', f'http://127.0.0.1:{port}/session', {'capabilities': {}})['value']['sessionId']
+def wpe_open(port, url, out):
+    deadline = time.time() + 30
+    while time.time() < deadline:
+        try: socket.create_connection(('127.0.0.1', int(port)), timeout=1).close(); break
+        except OSError: time.sleep(0.2)
+    caps = {'capabilities': {'alwaysMatch': {'wpe:browserOptions': {'binary': os.path.join(ROOT, 'engines/wpe/MiniBrowser'),
+            'args': ['--headless', '--automation', '--size=800x600', f'--profile-dir={out}/wpe-profile']}}}}
+    sid = http_json('POST', f'http://127.0.0.1:{port}/session', caps, timeout=60)['value']['sessionId']
+    http_json('POST', f'http://127.0.0.1:{port}/session/{sid}/url', {'url': url}, timeout=60)
+    return sid
+
+def webdriver_shot(port, out_png, sid=None):
+    sid = sid or http_json('POST', f'http://127.0.0.1:{port}/session', {'capabilities': {}})['value']['sessionId']
     b64 = http_json('GET', f'http://127.0.0.1:{port}/session/{sid}/screenshot')['value']
     open(out_png, 'wb').write(base64.b64decode(b64))
 
@@ -127,14 +141,18 @@ def run_once(ctx, engine, page, params, shot=None, timeout_extra=90):
     samp = Sampler(proc.pid); samp.start()
     info = {'command': scrub(' '.join(argv)), 'ok': False}
     deadline = time.time() + params.get('warmup', 3) + params.get('duration', 10) + timeout_extra
+    wd_sid = None
     try:
-        if shot and engine == 'servo':  # servoshell has no per-frame host callback: take the host-side shot over WebDriver
+        if engine == 'wpe':
+            try: wd_sid = wpe_open(env['BENCH_WD_PORT'], url, out)
+            except Exception as e: info['open_error'] = repr(e)
+        if shot and engine in ('servo', 'wpe'):  # servoshell has no per-frame host callback: take the host-side shot over WebDriver
             while state.t_hello is None and time.time() < deadline: time.sleep(0.2)
             time.sleep(5 if page == 'bench.html' else 2.5)
-            try: webdriver_shot(env['BENCH_WD_PORT'], os.path.join(out, 'shot.png'))
+            try: webdriver_shot(env['BENCH_WD_PORT'], os.path.join(out, 'shot.png'), wd_sid)
             except Exception as e: info['shot_error'] = repr(e)
         ok = state.done.wait(max(1, deadline - time.time()))
-        if ok and shot and engine != 'servo':
+        if ok and shot and engine not in ('servo', 'wpe'):
             end = time.time() + 20
             while time.time() < end and not any(os.path.exists(os.path.join(out, n)) for n in ('shot.png', 'shot.bgra')): time.sleep(0.2)
         info['ok'] = bool(ok)
@@ -225,10 +243,15 @@ def median(xs):
     xs = [x for x in xs if x is not None]; return statistics.median(xs) if xs else None
 
 def dir_size(engine):
-    mf = os.path.join(HERE, 'manifests', f'{engine}.txt'); base = os.path.join(ROOT, 'engines', {'cef': 'cef', 'servo': 'servo', 'qt': 'qt-venv', 'chromium': 'electron', 'servo-gstreamer-libs': 'servo-gst'}[engine])
+    mf = os.path.join(HERE, 'manifests', f'{engine}.txt'); base = os.path.join(ROOT, 'engines', {'cef': 'cef', 'servo': 'servo', 'qt': 'qt-venv', 'chromium': 'electron', 'servo-gstreamer-libs': 'servo-gst', 'wpe': 'wpe'}[engine])
     if not os.path.exists(mf): return None
-    total = 0; files = 0; missing = []
-    extra = []
+    total = 0; files = 0; missing = []; seen = set()
+    def add(path):   # real files only: a symlink is not extra bytes on disk; hard links / repeated matches count once
+        nonlocal total, files
+        if os.path.islink(path) or not os.path.isfile(path): return
+        st = os.stat(path)
+        if (st.st_dev, st.st_ino) in seen: return
+        seen.add((st.st_dev, st.st_ino)); total += st.st_size; files += 1
     for line in open(mf):
         line = line.strip()
         if not line or line.startswith('#'): continue
@@ -238,8 +261,8 @@ def dir_size(engine):
         for h in hits:
             if os.path.isdir(h):
                 for r, _, fs in os.walk(h):
-                    for f in fs: total += os.path.getsize(os.path.join(r, f)); files += 1
-            else: total += os.path.getsize(h); files += 1
+                    for f in fs: add(os.path.join(r, f))
+            else: add(h)
     return {'bytes': total, 'mb': round(total / 1048576, 1), 'files': files, 'manifest': f'harness/manifests/{engine}.txt', 'unmatched_patterns': missing}
 
 def version_of(engine):
@@ -248,12 +271,13 @@ def version_of(engine):
         if engine == 'servo': return 'Servo 0.8.0 (servoshell 0.8.0-4e136d8ef)'
         if engine == 'qt': return 'PySide6 6.12.1 / ' + sh([os.path.join(ROOT, 'engines/qt-venv/bin/python'), '-c', 'from PySide6.QtCore import qVersion;print("Qt",qVersion())'])
         if engine == 'chromium': return 'Electron 45.6.2'
+        if engine == 'wpe': return 'WPE WebKit 2.54.4 (MiniBrowser bundle, stable)'
     except Exception: pass
     return 'unknown'
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--engine', default='cef', choices=['cef', 'servo', 'qt', 'chromium'])
+    ap.add_argument('--engine', default='cef', choices=['cef', 'servo', 'qt', 'chromium', 'wpe'])
     ap.add_argument('--mode', default='software', choices=['software', 'gpu'])
     ap.add_argument('--out', default='.'); ap.add_argument('--runs', type=int, default=3)
     ap.add_argument('--ns', default='1000,5000,10000,20000'); ap.add_argument('--variants', default='webgl,canvas2d')
@@ -272,7 +296,7 @@ def main():
     disp = Display(a.mode)
     ctx = {'state': state, 'port': srv.server_address[1], 'mode': a.mode, 'display': disp}
     result = {'engine': engine, 'version': version_of(engine), 'mode': a.mode, 'machine_id': machine['machine_id'],
-              'date_utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'tag': a.tag, 'flags': (flags_for(a.mode, engine) + ['--no-sandbox']) if engine != 'servo' else list(EXTRA['flags']),
+              'date_utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'tag': a.tag, 'flags': (flags_for(a.mode, engine) + ['--no-sandbox']) if engine not in ('servo', 'wpe') else list(EXTRA['flags']),
               'config': {'viewport': '800x600', 'warmup_s': a.warmup, 'duration_s': a.duration, 'runs': a.runs, 'seed': 1}, 'size_on_disk': dir_size(engine), **({'size_on_disk_extra_gstreamer_runtime': dir_size('servo-gstreamer-libs')} if engine == 'servo' else {})}
     try:
         print(f'[{engine}] probe + evidence screenshots', flush=True)

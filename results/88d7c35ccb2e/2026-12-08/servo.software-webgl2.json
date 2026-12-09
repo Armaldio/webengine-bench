@@ -23,9 +23,9 @@
   "unmatched_patterns": []
  },
  "size_on_disk_extra_gstreamer_runtime": {
-  "bytes": 33400088,
-  "mb": 31.9,
-  "files": 58,
+  "bytes": 16140944,
+  "mb": 15.4,
+  "files": 27,
   "manifest": "harness/manifests/servo-gstreamer-libs.txt",
   "unmatched_patterns": []
  },
