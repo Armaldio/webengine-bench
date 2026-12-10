@@ -1,0 +1,53 @@
+[package]
+name = "servohost"
+version = "0.1.0"
+edition = "2024"
+description = "Minimal libservo embedder for webengine-bench: the host owns the window and the Present call (no servoshell UI)."
+
+[dependencies]
+servo = { version = "=0.8.0", default-features = false, features = ["bundled", "js_jit", "default_web_features", "media-gstreamer"] }
+winit = "0.30.13"
+keyboard-types = "0.8"
+sdl3 = "0.23"
+libc = "0.2"
+rust-embed = { version = "8", optional = true }
+glow = "0.17"
+euclid = "0.22"
+url = "2.5"
+rustls = { version = "0.23", features = ["std", "tls12", "logging"] }
+
+[features]
+# bake the app/ folder into the binary (single-file distribution); without it the app is read from disk
+embed = ["dep:rust-embed"]
+
+[profile.release]
+debug = false
+
+# Size-optimised profile: `cargo build --profile small` -> target/small/servohost
+[profile.small]
+inherits = "release"
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+# Patched copy of servo-script 0.8.0 (see patches/README.md)
+[patch.crates-io]
+servo-script = { path = "patches/servo-script" }
+servo-paint-api = { path = "patches/servo-paint-api" }
+
+# Faster, symbolised build for debugging crashes: `cargo build --profile dbg` -> target/dbg/servohost
+[profile.tiny]
+# smallest binary: like `small`, optimised for size above all (slower code)
+inherits = "small"
+opt-level = "z"
+
+[profile.dbg]
+inherits = "release"
+opt-level = 1
+lto = false
+codegen-units = 16
+debug = 1
+strip = false
+incremental = true

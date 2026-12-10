@@ -1,14 +1,3 @@
-engines/
-.tools/
-.dl.sh
-.dl.log
-__pycache__/
-*.pyc
+target/
 build/
-tmp/
-GOAL.md
-
-# third-party game screenshots from construct.sh stay local
-results/*/*/construct/screenshots/
-results/*/*/construct/logs/
-results/*/*/construct/servo-config/
+engines/
